@@ -1,0 +1,10 @@
+{
+  "livery": {
+    "name": "Till",
+    "logo": "docs/site/logo.svg",
+    "accent": "#a16207",
+    "fontSans": "Inter, system-ui, sans-serif",
+    "fontMono": "\"JetBrains Mono\", ui-monospace, Menlo, monospace",
+    "fontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+  }
+}
