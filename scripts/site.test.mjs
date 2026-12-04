@@ -86,7 +86,10 @@ test('each page links the favicon, the CSS and shows the logo', () => {
   for (const page of pages()) {
     const html = read(page)
     const u = up(page)
-    assert.ok(html.includes(`<link rel="icon" href="${u}logo.svg" type="image/svg+xml" />`), page)
+    assert.ok(
+      html.includes(`<link rel="icon" href="${u}favicon.svg" type="image/svg+xml" />`),
+      page,
+    )
     assert.ok(html.includes(`src="${u}logo.svg"`), page)
     assert.match(
       html,
@@ -94,8 +97,25 @@ test('each page links the favicon, the CSS and shows the logo', () => {
     )
     assert.ok(html.includes(`<link rel="stylesheet" href="${u}site.css" />`), page)
   }
-  for (const file of ['logo.svg', 'site.css', 'site.js', 'workbench-footer.css'])
+  for (const file of ['logo.svg', 'favicon.svg', 'site.css', 'site.js', 'workbench-footer.css'])
     assert.ok(existsSync(join(siteDir, file)), `${file} is missing`)
+})
+
+test('each page has the share image, and the image is a 1200 x 630 PNG', () => {
+  for (const page of pages()) {
+    const html = read(page)
+    assert.ok(
+      html.includes(
+        '<meta property="og:image" content="https://joegaudet.com/till/og-image.png" />',
+      ),
+      page,
+    )
+    assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image" />'), page)
+  }
+  const png = readFileSync(join(siteDir, 'og-image.png'))
+  assert.equal(png.toString('latin1', 1, 4), 'PNG')
+  // The IHDR chunk holds the width and the height, after the 8-byte signature and 8 bytes of chunk head.
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630])
 })
 
 test('the logo is the brass drawer front with a keyhole', () => {
@@ -345,9 +365,12 @@ test('workbench-footer.json renders the footer from the build, with no targets',
   if (!family.tools.some(t => t.slug === 'till')) assert.equal(config.slug, null)
 })
 
-test('the Pages workflow uploads docs/site with no build step', () => {
+test('the Pages workflow uploads docs/site and the knowledge base, with no build step', () => {
   const yml = readFileSync(join(root, '.github/workflows/pages.yml'), 'utf8')
-  assert.match(yml, /uses: actions\/upload-pages-artifact@v\d+\n\s+with:\n\s+path: docs\/site\n/)
+  assert.match(yml, /cp -R docs\/site\/\. _site\//)
+  // tracker.pagesUrl of .skillsaw/config.json: the Workbench knowledge base links to these pages.
+  assert.match(yml, /cp -R docs\/index\.html docs\/one-pagers docs\/adr _site\/docs\//)
+  assert.match(yml, /uses: actions\/upload-pages-artifact@v\d+\n\s+with:\n\s+path: _site\n/)
   assert.match(yml, /uses: actions\/deploy-pages@v\d+/)
   assert.doesNotMatch(yml, /pnpm|npm (ci|install)|run: node scripts\/build-site\.mjs\s*$/m)
 })

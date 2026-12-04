@@ -3,12 +3,17 @@ name: pages
 # Publishes docs/site to GitHub Pages at joegaudet.com/till/: the landing page and the guide.
 # scripts/build-site.mjs writes the pages from docs/site/_src, and the output is committed, so
 # this workflow has no build step. It checks that the pages are current, then uploads docs/site
-# as it is.
+# as it is, with the skillsaw knowledge base (docs/index.html, the one-pager and the ADRs) at
+# /till/docs/. The Ember Workbench knowledge base links to those pages (tracker.pagesUrl in
+# .skillsaw/config.json).
 on:
   push:
     branches: [main]
     paths:
       - 'docs/site/**'
+      - 'docs/index.html'
+      - 'docs/one-pagers/**'
+      - 'docs/adr/**'
       - 'scripts/build-site.mjs'
       - 'scripts/site.test.mjs'
       - 'scripts/workbench-footer/**'
@@ -37,10 +42,15 @@ jobs:
           node-version: 24
       # No dependencies: the tests use node:test only.
       - run: node --test scripts/site.test.mjs scripts/workbench-footer.test.mjs
+      - name: Put the site and the knowledge base in _site
+        run: |
+          mkdir -p _site/docs
+          cp -R docs/site/. _site/
+          cp -R docs/index.html docs/one-pagers docs/adr _site/docs/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: docs/site
+          path: _site
 
   deploy:
     needs: build
