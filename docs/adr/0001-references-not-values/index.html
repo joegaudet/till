@@ -367,14 +367,14 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
 <header>
   <div class="overline">Architecture decision record · ADR-0001</div>
   <h1>Till Stores No Values: It Resolves References to the Stores That Teams Use</h1>
-  <p class="lead">Till holds no secret value at rest: <code>till.yml</code> maps each key to a reference in 1Password, AWS, Vault, GCP or Azure, and Till reads the value only when a process starts, a check runs or a sync pushes it. The stores keep the encryption, the access lists, the audit and the rotation.</p>
+  <p class="lead">Till holds no secret value at rest: <code>till.yml</code> maps each key to a reference in 1Password, AWS, Vault, GCP or Azure, and Till reads the value only when a process starts, a check runs, a sync pushes it or a host takes a live change (ADR-0002). The stores keep the encryption, the access lists, the audit and the rotation.</p>
   <dl class="meta">
     <div><dt>Status</dt><dd data-meta="status" data-status="proposed"><span class="tag">Proposed</span></dd></div>
     <div><dt>Deciders</dt><dd data-meta="owner">Joe Gaudet</dd></div>
     <div><dt>Created</dt><dd data-meta="created"><time>2026-12-03</time></dd></div>
     <div><dt>Updated</dt><dd data-meta="updated"><time>2026-12-03</time></dd></div>
     <div><dt>PRD</dt><dd data-meta="prd">None</dd></div>
-    <div><dt>Related</dt><dd data-meta="related"><a href="../../one-pagers/2026-12-03-till/index.html">Till one-pager</a></dd></div>
+    <div><dt>Related</dt><dd data-meta="related"><a href="../../one-pagers/2026-12-03-till/index.html">Till one-pager</a>, <a href="../0002-live-updates-through-dovetail/index.html">ADR-0002</a></dd></div>
   </dl>
 </header>
 
@@ -515,7 +515,7 @@ flowchart LR
   <h2>Changelog</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
-    <tbody><tr><td class="num">2026-12-03</td><td>Joe Gaudet (agent)</td><td>Proposed.</td></tr></tbody>
+    <tbody><tr><td class="num">2026-12-03</td><td>Joe Gaudet (agent)</td><td>Proposed.</td></tr><tr><td class="num">2026-12-03</td><td>Joe Gaudet (agent)</td><td>Added live changes to the lead and linked ADR-0002. The decision does not change.</td></tr></tbody>
   </table></div>
 </section>
 

@@ -184,7 +184,7 @@ img{max-width:100%;height:auto}
 <header>
   <div class="overline">Knowledge base</div>
   <h1>Knowledge base</h1>
-  <p class="lead">2 pages in 1 group.</p>
+  <p class="lead">4 pages in 1 group.</p>
   <dl class="meta">
   <div><dt>Status</dt><dd data-meta="status" data-status="current"><span class="tag">Current</span></dd></div>
   <div><dt>Owner</dt><dd data-meta="owner">skillsaw</dd></div>
@@ -204,12 +204,22 @@ img{max-width:100%;height:auto}
 <section class="kb-group" id="group-not-placed" aria-labelledby="group-not-placed-h">
 <h3 id="group-not-placed-h">Not placed</h3>
 <details class="kb-node" open data-kind="one-pager" data-status="in-review" data-text="till: one contract for each secret and setting till is a new ember workbench tool that gives an app one manifest, till.yml, for each secret and setting that it needs.">
-<summary><span class="kb-kind">One-pager</span> <a href="one-pagers/2026-12-03-till/index.html">Till: one contract for each secret and setting</a> <span class="tag">In review</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-03</span> <span class="kb-count">1 ADR</span></summary>
+<summary><span class="kb-kind">One-pager</span> <a href="one-pagers/2026-12-03-till/index.html">Till: one contract for each secret and setting</a> <span class="tag">In review</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-03</span> <span class="kb-count">3 ADRs</span></summary>
 <div class="kb-body"><p class="kb-lead">Till is a new Ember Workbench tool that gives an app one manifest, till.yml, for each secret and setting that it needs.</p>
 <div class="kb-children">
-<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="till stores no values: it resolves references to the stores that teams use till holds no secret value at rest: till.yml maps each key to a reference in 1password, aws, vault, gcp or azure, and till reads the value only when a process starts, a check runs or a sync pushes it.">
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="till stores no values: it resolves references to the stores that teams use till holds no secret value at rest: till.yml maps each key to a reference in 1password, aws, vault, gcp or azure, and till reads the value only when a process starts, a check runs, a sync pushes it…">
 <summary><span class="kb-kind">ADR</span> <a href="adr/0001-references-not-values/index.html">Till Stores No Values: It Resolves References to the Stores That Teams Use</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-03</span></summary>
-<div class="kb-body"><p class="kb-lead">Till holds no secret value at rest: till.yml maps each key to a reference in 1Password, AWS, Vault, GCP or Azure, and Till reads the value only when a process starts, a check runs or a sync pushes it.</p>
+<div class="kb-body"><p class="kb-lead">Till holds no secret value at rest: till.yml maps each key to a reference in 1Password, AWS, Vault, GCP or Azure, and Till reads the value only when a process starts, a check runs, a sync pushes it…</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="live updates go through dovetail: public values and notices, never secrets when a value changes in a store, the till watcher sends the new public values to the ember app through the dovetail store feed, and sends each server a notice with the key name and the new version…">
+<summary><span class="kb-kind">ADR</span> <a href="adr/0002-live-updates-through-dovetail/index.html">Live Updates Go Through Dovetail: Public Values and Notices, Never Secrets</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-03</span></summary>
+<div class="kb-body"><p class="kb-lead">When a value changes in a store, the Till watcher sends the new public values to the Ember app through the Dovetail store feed, and sends each server a notice with the key name and the new version…</p>
+</div>
+</details>
+<details class="kb-node" open data-kind="adr" data-status="proposed" data-text="django apps get live updates through a hosted store feed a django app that uses till gets live updates through supabase realtime or neon realtime, with the dovetail hosted adapters.">
+<summary><span class="kb-kind">ADR</span> <a href="adr/0003-django-hosted-store-feed/index.html">Django Apps Get Live Updates Through a Hosted Store Feed</a> <span class="tag">Proposed</span> <span class="kb-sub">Joe Gaudet · changed 2026-12-03</span></summary>
+<div class="kb-body"><p class="kb-lead">A Django app that uses Till gets live updates through Supabase Realtime or Neon Realtime, with the Dovetail hosted adapters.</p>
 </div>
 </details>
 </div></div>
@@ -223,7 +233,11 @@ img{max-width:100%;height:auto}
     <thead><tr><th>Date</th><th>Page</th><th>Author</th><th>Change</th></tr></thead>
     <tbody>
 <tr><td>2026-12-03</td><td><a href="adr/0001-references-not-values/index.html">Till Stores No Values: It Resolves References to the Stores That Teams Use</a></td><td>Joe Gaudet (agent)</td><td>Proposed.</td></tr>
+<tr><td>2026-12-03</td><td><a href="adr/0001-references-not-values/index.html">Till Stores No Values: It Resolves References to the Stores That Teams Use</a></td><td>Joe Gaudet (agent)</td><td>Added live changes to the lead and linked ADR-0002. The decision does not change.</td></tr>
+<tr><td>2026-12-03</td><td><a href="adr/0002-live-updates-through-dovetail/index.html">Live Updates Go Through Dovetail: Public Values and Notices, Never Secrets</a></td><td>Joe Gaudet (agent)</td><td>Proposed.</td></tr>
+<tr><td>2026-12-03</td><td><a href="adr/0003-django-hosted-store-feed/index.html">Django Apps Get Live Updates Through a Hosted Store Feed</a></td><td>Joe Gaudet (agent)</td><td>Proposed.</td></tr>
 <tr><td>2026-12-03</td><td><a href="one-pagers/2026-12-03-till/index.html">Till: one contract for each secret and setting</a></td><td>Joe Gaudet (agent)</td><td>Draft from two rounds of interview. Sent for review.</td></tr>
+<tr><td>2026-12-03</td><td><a href="one-pagers/2026-12-03-till/index.html">Till: one contract for each secret and setting</a></td><td>Joe Gaudet (agent)</td><td>Added live updates through Dovetail: concept 6, UI example 5, step 9, ADR-0002 and ADR-0003. The varlock decision moves to ADR-0004.</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -232,7 +246,7 @@ img{max-width:100%;height:auto}
   <div class="table-wrap"><table>
     <thead><tr><th>Date</th><th>Author</th><th>Change</th></tr></thead>
     <tbody>
-<tr><td>2026-12-03</td><td>skillsaw</td><td>Built from 2 pages.</td></tr>
+<tr><td>2026-12-03</td><td>skillsaw</td><td>Built from 4 pages.</td></tr>
     </tbody>
   </table></div>
 </section>
