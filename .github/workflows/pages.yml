@@ -1,0 +1,53 @@
+name: pages
+
+# Publishes docs/site to GitHub Pages at joegaudet.com/till/: the landing page and the guide.
+# scripts/build-site.mjs writes the pages from docs/site/_src, and the output is committed, so
+# this workflow has no build step. It checks that the pages are current, then uploads docs/site
+# as it is.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/site/**'
+      - 'scripts/build-site.mjs'
+      - 'scripts/site.test.mjs'
+      - 'scripts/workbench-footer/**'
+      - 'workbench-footer.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # The build and the deploy are two jobs, as on the sibling sites: in one job, the deploy step
+  # can ask for the artifact too soon after the upload.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # No dependencies: the tests use node:test only.
+      - run: node --test scripts/site.test.mjs scripts/workbench-footer.test.mjs
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

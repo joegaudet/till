@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ember · Till guide</title>
+    <meta name="description" content="Give an Ember app its public config with @till-ts/vite and @till-ts/ember: the till service, bake and inject modes, and the three guards that keep secrets out of the browser." />
+    <link rel="canonical" href="https://joegaudet.com/till/guide/ember.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Till" />
+    <meta property="og:title" content="Ember · Till guide" />
+    <meta property="og:description" content="Give an Ember app its public config with @till-ts/vite and @till-ts/ember: the till service, bake and inject modes, and the three guards that keep secrets out of the browser." />
+    <meta property="og:url" content="https://joegaudet.com/till/guide/ember.html" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="icon" href="../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../workbench-footer.css" />
+    <script src="../site.js" defer></script>
+  </head>
+  <body class="guide">
+    <a class="skip" href="#main">Skip to the content</a>
+    <nav class="site-nav" aria-label="Site">
+      <div class="container">
+        <ul>
+          <li class="brand">
+            <a href="../" class="brand-link"
+              ><img src="../logo.svg" alt="" width="28" height="28" /><strong>Till</strong></a
+            >
+          </li>
+        </ul>
+        <ul>
+          <li><a href="../guide/" aria-current="page">Guide</a></li>
+          <li class="wide-only"><a href="../#stores-title">Stores</a></li>
+          <li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="container guide-shell">
+      <aside class="guide-side">
+<p class="preview"><strong>Preview:</strong> Till is not released yet.</p>
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="./">Get started</a></li>
+<li><a href="manifest.html">The manifest</a></li>
+<li><a href="stores.html">Stores</a></li>
+</ul></li>
+<li><p>Hosts</p><ul>
+<li><a href="rails.html">Rails</a></li>
+<li><a href="django.html">Django</a></li>
+<li><a href="node.html">Node and Next.js</a></li>
+<li><a href="edge.html">Edge runtimes</a></li>
+<li><a href="ember.html" aria-current="page">Ember</a></li>
+</ul></li>
+<li><p>Operate</p><ul>
+<li><a href="sync.html">Sync</a></li>
+<li><a href="live-updates.html">Live updates</a></li>
+</ul></li>
+<li><p>Reference</p><ul>
+<li><a href="cli.html">CLI reference</a></li>
+<li><a href="security.html">Security model</a></li>
+</ul></li>
+</ul>
+</nav>
+      </aside>
+      <main id="main" class="doc">
+<p class="eyebrow">Hosts</p>
+<h1>Ember</h1>
+<p class="lead">
+  <code>@till-ts/vite</code> and <code>@till-ts/ember</code> give the Ember app its public config,
+  with types. Three guards keep secrets out of the browser.
+</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#install">Install</a></li>
+  <li><a href="#read">Read a key</a></li>
+  <li><a href="#modes">Bake or inject</a></li>
+  <li><a href="#guards">The three guards</a></li>
+  <li><a href="#live">Live updates</a></li>
+  <li><a href="#tests">Tests</a></li>
+</ul>
+
+<h2 id="why">Why</h2>
+<p>
+  Ember CLI writes <code>config/environment.js</code> into a <code>&lt;meta&gt;</code> tag of
+  <code>index.html</code>, so each value in it is public. A secret in that file is in each browser
+  that opens the app. Put no Till value in <code>config/environment.js</code>: the scan also
+  checks the meta tag.
+</p>
+
+<h2 id="install">Install</h2>
+<pre><code>pnpm add @till-ts/ember
+pnpm add -D @till-ts/vite @till-ts/cli</code></pre>
+<p>
+  <code>@till-ts/ember</code> is a v2 addon. Ember 6 or later is necessary. A Vite app gets the
+  three guards. A classic Ember CLI app gets the <code>till</code> service and guard 1, and runs
+  <code>till scan</code> after <code>ember build</code>.
+</p>
+<p class="file">vite.config.mjs</p>
+<pre><code>import { till } from '@till-ts/vite'
+
+export default defineConfig({
+  plugins: [ember(), till({ mode: 'bake' })],
+})</code></pre>
+<p>
+  The plugin gives the virtual module <code>virtual:till/public</code>. Only public keys exist in
+  this module: in its types and in its data.
+</p>
+
+<h2 id="read">Read a key</h2>
+<p>The app defines the <code>till</code> service with the module that <code>till gen</code> writes:</p>
+<p class="file">app/services/till.ts</p>
+<pre><code>import config from 'virtual:till/public'
+import { tillService } from '@till-ts/ember'
+import { manifest } from '../till.gen'
+
+export default class TillService extends tillService(manifest, config) {}</code></pre>
+<p>
+  With no <code>config</code> argument, the service reads the <code>till-public</code> tag of the
+  page. A classic Ember CLI app uses this form, because it has no virtual module.
+</p>
+<p class="file">app/components/checkout-form.gts</p>
+<pre><code>export default class CheckoutForm extends Component {
+  @service declare till: TillService;
+
+  get stripeKey() {
+    return this.till.public.STRIPE_PUBLISHABLE_KEY; // string
+  }
+
+  get embedded() {
+    return this.till.public.CHECKOUT_MODE === CheckoutMode.Embedded;
+  }
+}</code></pre>
+<p>
+  <code>this.till.public</code> has the type <code>TillPublic</code>: the public keys of
+  <code>till.yml</code>, with their types. An <code>enum</code> key is a Real Enums instance.
+</p>
+
+<h2 id="modes">Bake or inject</h2>
+<p>Each app chooses one mode.</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Mode</th><th scope="col">The values go in</th><th scope="col">Builds</th><th scope="col">Use it for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>bake</code></td><td>At build time, into the JS bundle.</td><td>One for each environment.</td><td>Static hosts.</td></tr>
+<tr><td><code>inject</code></td><td>At serve time, into <code>index.html</code>.</td><td>One for all environments.</td><td>An app that a server sends.</td></tr>
+</tbody>
+</table>
+</div>
+<p>In bake mode, run the build under <code>till run</code>, so the plugin gets the values.</p>
+<pre><code>till run -e production -- vite build</code></pre>
+<p>
+  In inject mode, the built <code>index.html</code> has an empty
+  <code>&lt;script type="application/json" id="till-public"&gt;</code>. The server fills it from
+  its own env when it sends the page:
+</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Server</th><th scope="col">Fill the tag with</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="rails.html#inject">Rails</a></td><td><code>&lt;%= till_public_config_tag %&gt;</code></td></tr>
+<tr><td><a href="django.html#inject">Django</a></td><td><code>{% till_public_config %}</code></td></tr>
+<tr><td><a href="node.html#inject">Node</a></td><td><code>injectPublic()</code></td></tr>
+<tr><td><a href="edge.html#inject">Cloudflare Workers</a></td><td><code>HTMLRewriter</code></td></tr>
+</tbody>
+</table>
+</div>
+<p class="file">The served index.html</p>
+<pre><code>&lt;script type="application/json" id="till-public"&gt;{"STRIPE_PUBLISHABLE_KEY":"pk_live_51Hx…","CHECKOUT_MODE":"hosted"}&lt;/script&gt;</code></pre>
+<p>
+  The JSON escapes <code>&lt;</code>, <code>&gt;</code> and <code>&amp;</code>, so a value cannot
+  close the tag. A key with no value is not in the object.
+</p>
+
+<h2 id="guards">The three guards</h2>
+<p>Each guard stops a secret on a different path into the bundle.</p>
+
+<h3 id="guard-type">Guard 1: the type</h3>
+<p>
+  <code>TillPublic</code> has no <code>secret</code> key and no <code>server</code> key. So
+  <code>ember-tsc</code> fails on a read of one.
+</p>
+<pre><code>app/components/checkout-form.gts:5:24 - error TS2339:
+  Property 'STRIPE_SECRET_KEY' does not exist on type 'TillPublic'.</code></pre>
+
+<h3 id="guard-plugin">Guard 2: the Vite plugin</h3>
+<p>
+  The plugin fails the build on <code>import.meta.env.X</code> or <code>process.env.X</code> when
+  <code>X</code> is not a public key.
+</p>
+<pre><code>$ till run -e production -- vite build
+[till] app/components/checkout-form.gts:3:23
+  import.meta.env.STRIPE_SECRET_KEY is kind "secret".
+  Browser code can read only public keys.
+✗ Build failed</code></pre>
+
+<h3 id="guard-scan">Guard 3: the scan</h3>
+<p>
+  After the build, <code>till scan</code> looks for each <code>secret</code> value of 8
+  characters or more in each file of the output. It looks for the value as text, URL-encoded and
+  in base64. A shorter value gives false finds, so Till does not look for it and tells you so. A
+  find names the key and the file, never the value.
+</p>
+<pre><code>$ till run -e production -- vite build
+✓ 412 modules transformed.
+[till] scan of dist/: 1 secret value found
+  STRIPE_SECRET_KEY (secret) in dist/assets/app-4f2c1a.js
+✗ Build failed. Remove the value from browser code.
+  If an older build shipped it, rotate the key.</code></pre>
+<p>The Vite plugin runs the scan. A classic Ember CLI app runs it after the build.</p>
+<pre><code>till run -e production -- ember build
+till scan -e production dist/</code></pre>
+
+<h3 id="not-covered">What the guards do not cover</h3>
+<p>
+  The guards check the code and the build output. They do not see a secret that the server puts
+  in an API response, or in a page that the server renders. Keep secrets out of those paths in
+  the server code.
+</p>
+
+<h2 id="live">Live updates</h2>
+<p>
+  With live updates, <code>this.till.public</code> changes with no reload. The watcher publishes a
+  <code>till-config</code> document through Dovetail, and the <code>till</code> service reads it
+  from the store feed. A value that does not have the generated type stays out, and the client
+  logs a warning. So ship the code first, then the new value, for example a new
+  <code>enum</code> value. See <a href="live-updates.html">Live updates</a>.
+</p>
+
+<h2 id="tests">Tests</h2>
+<p>
+  <code>@till-ts/ember/test-support</code> has two helpers that set the public values of a test.
+  They take the owner of the test, so they work with Harnessed and with ember-qunit.
+</p>
+<p class="file">tests/integration/components/checkout-form-test.gts</p>
+<pre><code>import { setTillPublic, setupTill } from '@till-ts/ember/test-support'
+
+module('CheckoutForm', function (hooks) {
+  setupRenderingTest(hooks)
+  setupTill(hooks, { STRIPE_PUBLISHABLE_KEY: 'pk_test_1', CHECKOUT_MODE: 'hosted' })
+
+  test('the embedded form', async function () {
+    setTillPublic(this.owner, { CHECKOUT_MODE: 'embedded' })
+    // ...
+  })
+})</code></pre>
+<p>A value with the wrong type stays out, as in a live update, and the service logs a warning.</p>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="edge.html" rel="prev"><span>Before</span>Edge runtimes</a>
+<a class="pager-next" href="sync.html" rel="next"><span>Next</span>Sync</a>
+</nav>
+      </main>
+    </div>
+    <!-- workbench-footer: written by scripts/build-site.mjs with scripts/workbench-footer/; do not edit -->
+    <!-- prettier-ignore -->
+    <footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../"><img src="../logo.svg" alt="" width="24" height="24">Till</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../">Home</a></li>
+<li><a href="../guide/">Guide</a></li>
+<li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+<li><a href="https://github.com/joegaudet/till/blob/main/CONTRIBUTING.md">Contributing</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> More from Ember Workbench</a>
+<ul class="wb-tools">
+<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://joegaudet.com/skillsaw/"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</footer>
+    <!-- /workbench-footer -->
+  </body>
+</html>

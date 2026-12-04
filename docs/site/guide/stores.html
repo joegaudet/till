@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stores · Till guide</title>
+    <meta name="description" content="The six stores that Till reads: the reference form of each, the identity that Till uses, the access that it needs, and how Till reads them in batches." />
+    <link rel="canonical" href="https://joegaudet.com/till/guide/stores.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Till" />
+    <meta property="og:title" content="Stores · Till guide" />
+    <meta property="og:description" content="The six stores that Till reads: the reference form of each, the identity that Till uses, the access that it needs, and how Till reads them in batches." />
+    <meta property="og:url" content="https://joegaudet.com/till/guide/stores.html" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="icon" href="../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../workbench-footer.css" />
+    <script src="../site.js" defer></script>
+  </head>
+  <body class="guide">
+    <a class="skip" href="#main">Skip to the content</a>
+    <nav class="site-nav" aria-label="Site">
+      <div class="container">
+        <ul>
+          <li class="brand">
+            <a href="../" class="brand-link"
+              ><img src="../logo.svg" alt="" width="28" height="28" /><strong>Till</strong></a
+            >
+          </li>
+        </ul>
+        <ul>
+          <li><a href="../guide/" aria-current="page">Guide</a></li>
+          <li class="wide-only"><a href="../#stores-title">Stores</a></li>
+          <li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="container guide-shell">
+      <aside class="guide-side">
+<p class="preview"><strong>Preview:</strong> Till is not released yet.</p>
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="./">Get started</a></li>
+<li><a href="manifest.html">The manifest</a></li>
+<li><a href="stores.html" aria-current="page">Stores</a></li>
+</ul></li>
+<li><p>Hosts</p><ul>
+<li><a href="rails.html">Rails</a></li>
+<li><a href="django.html">Django</a></li>
+<li><a href="node.html">Node and Next.js</a></li>
+<li><a href="edge.html">Edge runtimes</a></li>
+<li><a href="ember.html">Ember</a></li>
+</ul></li>
+<li><p>Operate</p><ul>
+<li><a href="sync.html">Sync</a></li>
+<li><a href="live-updates.html">Live updates</a></li>
+</ul></li>
+<li><p>Reference</p><ul>
+<li><a href="cli.html">CLI reference</a></li>
+<li><a href="security.html">Security model</a></li>
+</ul></li>
+</ul>
+</nav>
+      </aside>
+      <main id="main" class="doc">
+<p class="eyebrow">Start</p>
+<h1>Stores</h1>
+<p class="lead">
+  A store holds the values. Till reads them with the identity of the person or of the host. Till
+  writes nothing to a store.
+</p>
+<ul class="jump">
+  <li><a href="#read">How Till reads</a></li>
+  <li><a href="#op">1Password</a></li>
+  <li><a href="#aws-sm">AWS Secrets Manager</a></li>
+  <li><a href="#aws-ssm">AWS SSM Parameter Store</a></li>
+  <li><a href="#vault">Vault and OpenBao</a></li>
+  <li><a href="#gcp">GCP Secret Manager</a></li>
+  <li><a href="#azure">Azure Key Vault</a></li>
+  <li><a href="#identity">Identities for machines</a></li>
+</ul>
+
+<h2 id="read">How Till reads</h2>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Scheme</th><th scope="col">Store</th><th scope="col">Form</th></tr>
+</thead>
+<tbody>
+<tr><td><code>op://</code></td><td>1Password</td><td><code>op://&lt;vault&gt;/&lt;item&gt;/[&lt;section&gt;/]&lt;field&gt;</code></td></tr>
+<tr><td><code>aws-sm://</code></td><td>AWS Secrets Manager</td><td><code>aws-sm://&lt;secret-id&gt;[#&lt;json-key&gt;][@&lt;stage&gt;]</code></td></tr>
+<tr><td><code>aws-ssm://</code></td><td>AWS SSM Parameter Store</td><td><code>aws-ssm:///&lt;parameter-name&gt;</code></td></tr>
+<tr><td><code>vault://</code></td><td>HashiCorp Vault and OpenBao (KV version 2)</td><td><code>vault://&lt;mount&gt;/&lt;path&gt;#&lt;key&gt;</code></td></tr>
+<tr><td><code>gcp-sm://</code></td><td>GCP Secret Manager</td><td><code>gcp-sm://&lt;project&gt;/&lt;secret&gt;[@&lt;version&gt;]</code></td></tr>
+<tr><td><code>azure-kv://</code></td><td>Azure Key Vault</td><td><code>azure-kv://&lt;vault-name&gt;/&lt;secret&gt;[@&lt;version&gt;]</code></td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+  <li>
+    Till puts the references in groups, one group for each store. It reads each group in one
+    batch where the store permits it: one <code>BatchGetSecretValue</code> call for Secrets
+    Manager, one <code>GetParameters</code> call for SSM, one <code>op item get</code> for each
+    1Password item, and one read for each Vault path.
+  </li>
+  <li>Many <code>#json-key</code> references to one AWS secret are one read.</li>
+  <li>Till reads the stores at the same time, with a time limit of 10 seconds.</li>
+  <li>
+    A store error has a code: <code>not_found</code>, <code>access_denied</code>,
+    <code>unauthenticated</code>, <code>locked</code>, <code>unavailable</code> or
+    <code>invalid</code>. The message names the key and the reference. It never shows a value.
+  </li>
+  <li>
+    Each store has a provider with two read operations: <code>resolve</code> gives the value and
+    the version, and <code>describe</code> gives the version only. A provider cannot write.
+  </li>
+  <li>Each provider is an optional package. Install only the stores that the app uses.</li>
+</ul>
+<p><code>till doctor</code> checks the sign-in and the access of each store that <code>till.yml</code> uses.</p>
+
+<h2 id="op">1Password</h2>
+<div class="overflow-auto">
+<table>
+<tbody>
+<tr><th scope="row">Package</th><td><code>@till-ts/1password</code></td></tr>
+<tr><th scope="row">Form</th><td><code>op://&lt;vault&gt;/&lt;item&gt;/[&lt;section&gt;/]&lt;field&gt;</code>: three or four parts. A part can contain spaces.</td></tr>
+<tr><th scope="row">People</th><td>The 1Password app, through the 1Password CLI, <code>op</code>. When the app is locked, it asks the person to unlock it. Till sees no password.</td></tr>
+<tr><th scope="row">Machines</th><td>A 1Password service account token. The <code>op</code> CLI reads it from <code>OP_SERVICE_ACCOUNT_TOKEN</code>.</td></tr>
+<tr><th scope="row">Settings</th><td><code>op.account</code> in an environment selects the 1Password account.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>STRIPE_SECRET_KEY:
+  kind: secret
+  development: op://Acme Dev/Stripe/secret_key</code></pre>
+<p>
+  A service account token in production is a long-lived secret, and <code>till doctor</code>
+  warns about it. 1Password also gives no version without the item, so a live-update watcher
+  must read each <code>op://</code> item. For production secrets, use a cloud store.
+</p>
+
+<h2 id="aws-sm">AWS Secrets Manager</h2>
+<div class="overflow-auto">
+<table>
+<tbody>
+<tr><th scope="row">Package</th><td><code>@till-ts/aws</code></td></tr>
+<tr><th scope="row">Form</th><td><code>aws-sm://&lt;secret-id&gt;[#&lt;json-key&gt;][@&lt;stage&gt;]</code></td></tr>
+<tr><th scope="row">People</th><td>The AWS default credential chain, for example an AWS profile or an SSO session.</td></tr>
+<tr><th scope="row">Machines</th><td>The IAM role of the task, the function or the instance. GitHub OIDC in CI.</td></tr>
+<tr><th scope="row">Access</th><td><code>secretsmanager:GetSecretValue</code>, <code>secretsmanager:BatchGetSecretValue</code> and <code>kms:Decrypt</code>, on the secrets of one environment only, for example <code>acme/production/*</code>.</td></tr>
+<tr><th scope="row">Settings</th><td><code>aws.region</code> and <code>aws.profile</code> in an environment.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>DATABASE_URL:
+  kind: secret
+  type: url
+  production: aws-sm://acme/production/app#database_url</code></pre>
+<ul>
+  <li>
+    <code>#json-key</code> reads one top-level field of a secret that holds a JSON object.
+  </li>
+  <li><code>@stage</code> reads a staging label, for example <code>@AWSPREVIOUS</code>.</li>
+  <li>
+    Secrets Manager charges for each secret each month. Put the keys of one environment into one
+    JSON secret, and use <code>#json-key</code>.
+  </li>
+</ul>
+
+<h2 id="aws-ssm">AWS SSM Parameter Store</h2>
+<div class="overflow-auto">
+<table>
+<tbody>
+<tr><th scope="row">Package</th><td><code>@till-ts/aws</code></td></tr>
+<tr><th scope="row">Form</th><td><code>aws-ssm:///&lt;parameter-name&gt;</code> for a name that starts with <code>/</code>, or <code>aws-ssm://&lt;parameter-name&gt;</code></td></tr>
+<tr><th scope="row">Identity</th><td>The same as for Secrets Manager.</td></tr>
+<tr><th scope="row">Access</th><td><code>ssm:GetParameters</code>, and <code>kms:Decrypt</code> for a SecureString.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>SENTRY_DSN:
+  kind: public
+  type: url
+  production: aws-ssm:///acme/production/sentry_dsn</code></pre>
+<p>
+  Till decrypts a SecureString. Standard parameters have no charge, so a team with no store can
+  start with SSM.
+</p>
+
+<h2 id="vault">HashiCorp Vault and OpenBao</h2>
+<div class="overflow-auto">
+<table>
+<tbody>
+<tr><th scope="row">Package</th><td><code>@till-ts/vault</code></td></tr>
+<tr><th scope="row">Form</th><td><code>vault://&lt;mount&gt;/&lt;path&gt;#&lt;key&gt;</code>, for the KV secrets engine, version 2.</td></tr>
+<tr><th scope="row">People</th><td>The address in <code>VAULT_ADDR</code> and a token in <code>VAULT_TOKEN</code>.</td></tr>
+<tr><th scope="row">Machines</th><td>JWT or OIDC auth, AWS IAM auth or Kubernetes auth.</td></tr>
+<tr><th scope="row">Settings</th><td><code>vault.address</code> and <code>vault.namespace</code> in an environment.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>STRIPE_SECRET_KEY:
+  kind: secret
+  production: vault://secret/acme/production#stripe_secret_key</code></pre>
+<p>Till reads each Vault path one time, also when many keys point to it.</p>
+
+<h2 id="gcp">GCP Secret Manager</h2>
+<div class="overflow-auto">
+<table>
+<tbody>
+<tr><th scope="row">Package</th><td><code>@till-ts/gcp</code></td></tr>
+<tr><th scope="row">Form</th><td><code>gcp-sm://&lt;project&gt;/&lt;secret&gt;[@&lt;version&gt;]</code>. The version is <code>latest</code> (the default) or a number.</td></tr>
+<tr><th scope="row">People</th><td>Application Default Credentials, from <code>gcloud auth application-default login</code>.</td></tr>
+<tr><th scope="row">Machines</th><td>Workload identity.</td></tr>
+<tr><th scope="row">Access</th><td>Read access to the versions of the secrets, for example the Secret Manager Secret Accessor role.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>STRIPE_SECRET_KEY:
+  kind: secret
+  production: gcp-sm://acme-prod/stripe-secret-key</code></pre>
+
+<h2 id="azure">Azure Key Vault</h2>
+<div class="overflow-auto">
+<table>
+<tbody>
+<tr><th scope="row">Package</th><td><code>@till-ts/azure</code></td></tr>
+<tr><th scope="row">Form</th><td><code>azure-kv://&lt;vault-name&gt;/&lt;secret&gt;[@&lt;version&gt;]</code>. The vault name has 3 to 24 letters, digits and <code>-</code>.</td></tr>
+<tr><th scope="row">People</th><td><code>DefaultAzureCredential</code>, for example after <code>az login</code>.</td></tr>
+<tr><th scope="row">Machines</th><td>A managed identity.</td></tr>
+<tr><th scope="row">Access</th><td>Read access to the secrets, for example the Key Vault Secrets User role.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>STRIPE_SECRET_KEY:
+  kind: secret
+  production: azure-kv://acme-prod/stripe-secret-key</code></pre>
+<p>With no version, Till reads the current version.</p>
+
+<h2 id="identity">Identities for machines</h2>
+<p>A host needs an identity before it can read a store. Do these steps for each host:</p>
+<ol>
+  <li>
+    Use a keyless identity: an IAM role, GitHub OIDC, workload identity or a managed identity.
+  </li>
+  <li>Give the identity read access to the keys of its environment only.</li>
+  <li>Run <code>till doctor</code>. It warns when production uses a long-lived token.</li>
+</ol>
+<p>
+  If a host must start during an outage of a store, sync its values to the platform. See
+  <a href="sync.html">Sync</a>.
+</p>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="manifest.html" rel="prev"><span>Before</span>The manifest</a>
+<a class="pager-next" href="rails.html" rel="next"><span>Next</span>Rails</a>
+</nav>
+      </main>
+    </div>
+    <!-- workbench-footer: written by scripts/build-site.mjs with scripts/workbench-footer/; do not edit -->
+    <!-- prettier-ignore -->
+    <footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../"><img src="../logo.svg" alt="" width="24" height="24">Till</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../">Home</a></li>
+<li><a href="../guide/">Guide</a></li>
+<li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+<li><a href="https://github.com/joegaudet/till/blob/main/CONTRIBUTING.md">Contributing</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> More from Ember Workbench</a>
+<ul class="wb-tools">
+<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://joegaudet.com/skillsaw/"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</footer>
+    <!-- /workbench-footer -->
+  </body>
+</html>

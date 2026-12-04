@@ -1,0 +1,132 @@
+<!--
+title: Sync
+nav: Sync
+description: Push values to Vercel, Netlify, Heroku, Render, Fly, GitHub Actions and Cloudflare with till sync. Read the plan, apply it, and see how TILL_SYNC compares versions, never values.
+-->
+<p class="eyebrow">Operate</p>
+<h1>Sync</h1>
+<p class="lead">
+  <code>till sync</code> pushes values to the platforms that cannot read a store: Vercel,
+  Netlify, Heroku, Render, Fly, GitHub Actions and Cloudflare.
+</p>
+<ul class="jump">
+  <li><a href="#when">When to sync</a></li>
+  <li><a href="#targets">Targets</a></li>
+  <li><a href="#plan">Read the plan</a></li>
+  <li><a href="#apply">Apply the plan</a></li>
+  <li><a href="#record">The TILL_SYNC record</a></li>
+  <li><a href="#stop">Stop a sync</a></li>
+</ul>
+
+<h2 id="when">When to sync</h2>
+<ul>
+  <li>
+    A host on AWS, GCP or Azure reads the stores at start with its own identity. It needs no
+    sync.
+  </li>
+  <li>
+    A platform with no identity in a store gets the values by sync. Examples are Vercel,
+    Heroku, GitHub Actions and Cloudflare Workers.
+  </li>
+  <li>A host that must start during an outage of a store also gets its values by sync.</li>
+</ul>
+
+<h2 id="targets">Targets</h2>
+<p class="file">till.yml</p>
+<pre><code>targets:
+  vercel-web:
+    type: vercel
+    project: acme-web
+    token: op://Acme CI/Vercel/deploy_token
+    environments: { production: production, staging: preview }
+    kinds: [public]
+
+  gh-deploy:
+    type: github
+    repo: acme/api
+    token: op://Acme CI/GitHub/sync_token
+    environments: { production: production }
+    kinds: [secret]</code></pre>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Field</th><th scope="col">Contents</th></tr>
+</thead>
+<tbody>
+<tr><td><code>type</code></td><td><code>vercel</code>, <code>netlify</code>, <code>heroku</code>, <code>render</code>, <code>fly</code>, <code>github</code> or <code>cloudflare</code>.</td></tr>
+<tr><td><code>token</code></td><td>The deploy token. It is a reference too, or an env var name in the form <code>env:NAME</code>.</td></tr>
+<tr><td><code>environments</code></td><td>A map from an environment of <code>till.yml</code> to an environment of the platform.</td></tr>
+<tr><td><code>kinds</code></td><td>The kinds to send. The default is all kinds.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each type also has its own fields, and its own meaning for the values of <code>environments</code>:</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Type</th><th scope="col">Fields</th><th scope="col">The value of <code>environments</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>vercel</code></td><td><code>project</code>, and <code>team</code> if necessary.</td><td>The Vercel environment: <code>production</code>, <code>preview</code> or <code>development</code>.</td></tr>
+<tr><td><code>netlify</code></td><td><code>site</code> and <code>account</code>.</td><td>The deploy context, for example <code>production</code>.</td></tr>
+<tr><td><code>heroku</code></td><td>None.</td><td>The Heroku app.</td></tr>
+<tr><td><code>render</code></td><td>None.</td><td>The Render service ID.</td></tr>
+<tr><td><code>fly</code></td><td>None.</td><td>The Fly app.</td></tr>
+<tr><td><code>github</code></td><td><code>repo</code> (<code>owner/name</code>).</td><td>A GitHub environment, or <code>repo</code> for the secrets of the repository.</td></tr>
+<tr><td><code>cloudflare</code></td><td><code>account</code>.</td><td>The Worker script.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="plan">Read the plan</h2>
+<pre><code>$ till sync vercel-web -e production --plan
+till sync vercel-web · production → production · plan only
+  +  SENTRY_DSN              public  new
+  ~  STRIPE_PUBLISHABLE_KEY  public  version changed
+  =  CHECKOUT_MODE           public
+2 to write, 1 the same. Plan only: nothing was written.</code></pre>
+<p>
+  <code>--plan</code> compares the version of each value in the store with the record on the
+  target. It shows each key to add (<code>+</code>), to change (<code>~</code>) and with no change
+  (<code>=</code>). It writes nothing and shows no value.
+</p>
+
+<h2 id="apply">Apply the plan</h2>
+<pre><code>$ till sync vercel-web -e production
+till sync vercel-web · production → production
+  +  SENTRY_DSN              public  new
+  ~  STRIPE_PUBLISHABLE_KEY  public  version changed
+  =  CHECKOUT_MODE           public
+✓ wrote 2 keys and the TILL_SYNC record. No value was printed.
+Vercel reads new values at the next deploy.</code></pre>
+<p>
+  <code>till sync</code> writes each changed key, then the record. Till starts no deploy. The
+  output tells you which deploy to start.
+</p>
+<p>
+  <code>--prune</code> also removes each variable that the last record holds and that
+  <code>till.yml</code> no longer sends. Sync never removes a variable that it did not write.
+</p>
+
+<h2 id="record">The TILL_SYNC record</h2>
+<p>
+  Some platforms cannot give a value back. For example, GitHub secrets are write-only. So Till
+  compares versions, never values. It keeps the version of each key that it wrote in the variable
+  <code>TILL_SYNC</code> on the target. A version is not a secret.
+</p>
+<pre><code>{"v":1,"env":"production","keys":{"STRIPE_PUBLISHABLE_KEY":"&lt;version&gt;"}}</code></pre>
+<p>
+  Fly and Cloudflare cannot read their variables back. On them, the record is the name of a
+  marker secret: <code>TILL_SYNC_</code> and the first 16 hex digits of the SHA-256 of the record.
+  If the marker is there, the target is in sync. If not, sync writes all keys.
+</p>
+
+<h2 id="stop">Stop a sync</h2>
+<p>
+  Stop the sync. The values that it wrote stay on the platform, so the apps continue to start.
+  If necessary, remove <code>TILL_SYNC</code> by hand.
+</p>
+<p>
+  To sync when a value changes in a store, add the target to <code>sync_on_change</code>. See
+  <a href="live-updates.html">Live updates</a>.
+</p>

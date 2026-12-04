@@ -1,0 +1,159 @@
+<!--
+title: Node and Next.js
+nav: Node and Next.js
+description: Use Till in Node: @till-ts/node with load(), typed env, the check at start, env.on('change'), injectPublic(), and @till-ts/next for Next.js.
+-->
+<p class="eyebrow">Hosts</p>
+<h1>Node and Next.js</h1>
+<p class="lead">
+  <code>@till-ts/node</code> gives typed access to the keys in Node. It can also read the stores
+  itself, so no env var holds a value. <code>@till-ts/next</code> gives the public keys to
+  Next.js.
+</p>
+<ul class="jump">
+  <li><a href="#install">Install</a></li>
+  <li><a href="#gen">The module</a></li>
+  <li><a href="#load">load()</a></li>
+  <li><a href="#boot">The start check</a></li>
+  <li><a href="#change">Live changes</a></li>
+  <li><a href="#inject">Public config for Ember</a></li>
+  <li><a href="#next">Next.js</a></li>
+</ul>
+
+<h2 id="install">Install</h2>
+<pre><code>pnpm add @till-ts/node
+pnpm add -D @till-ts/cli</code></pre>
+<p>
+  When <code>load()</code> reads the stores itself, also install the provider of each store
+  that the app uses, for example <code>@till-ts/aws</code>. Requirements: Node 22.12 or later.
+</p>
+
+<h2 id="gen">The module</h2>
+<p>Add the path of the TypeScript module to <code>till.yml</code>, then run <code>till gen</code>.</p>
+<pre><code>gen:
+  ts: src/till.gen.ts</code></pre>
+<p class="file">src/till.gen.ts · written by till gen</p>
+<pre><code>// Do not edit. Source: till.yml. Written by `till gen`.
+import { Enum } from '@real-enums/core'
+import { defineManifest, int, publicKey, secret, server, string, url } from '@till-ts/core'
+
+export class CheckoutMode extends Enum {
+  static Hosted = CheckoutMode.of('hosted')
+  static Embedded = CheckoutMode.of('embedded')
+}
+
+export const manifest = defineManifest({
+  DATABASE_URL: secret(url),
+  STRIPE_SECRET_KEY: secret(string),
+  STRIPE_PUBLISHABLE_KEY: publicKey(string),
+  CHECKOUT_MODE: publicKey(CheckoutMode, 'hosted'),
+  WEB_CONCURRENCY: server(int, 2),
+})</code></pre>
+<p>
+  <code>secret</code>, <code>server</code> and <code>publicKey</code> take the type, the default
+  and the options. Each <code>enum</code> key gets a Real Enums class. Commit the file, and run
+  <code>till gen --check</code> in CI.
+</p>
+
+<h2 id="load">load()</h2>
+<p class="file">src/server.ts</p>
+<pre><code>import { load } from '@till-ts/node'
+import { manifest } from './till.gen.ts'
+
+const env = await load(manifest)
+const stripe = new Stripe(env.STRIPE_SECRET_KEY) // string
+const workers = env.WEB_CONCURRENCY              // number, 2 by default</code></pre>
+<p><code>load()</code> gets the values in one of two ways:</p>
+<ul>
+  <li>Under <code>till run</code>, it reads <code>process.env</code>.</li>
+  <li>
+    Alone, it reads the stores with the same core and providers as the CLI. No env var holds the
+    value, so a crash report or <code>/proc/&lt;pid&gt;/environ</code> cannot show it.
+  </li>
+</ul>
+<p>
+  <code>load()</code> chooses the environment as the CLI does: its <code>env</code> argument,
+  then <code>TILL_ENV</code>, then the first local environment.
+</p>
+
+<h2 id="boot">The start check</h2>
+<p>
+  <code>load()</code> checks each key. If a key is missing or has a bad type, it throws
+  <code>TillMissingKeysError</code>. The error lists each problem at one time, with the key, the
+  kind and the type. It never shows a value.
+</p>
+<pre><code>$ node dist/server.js
+TillMissingKeysError: 1 key is missing for production
+  STRIPE_SECRET_KEY  secret  string</code></pre>
+
+<h2 id="change">Live changes</h2>
+<pre><code>let stripe = new Stripe(env.STRIPE_SECRET_KEY)
+
+env.on('change', () =&gt; {
+  stripe = new Stripe(env.STRIPE_SECRET_KEY)
+})</code></pre>
+<p>
+  With live updates, a server gets a notice when a key changes in a store. <code>load()</code>
+  then reads the new value in place and calls each <code>change</code> listener, so the app can
+  make a new client. The process does not restart. See <a href="live-updates.html">Live updates</a>.
+</p>
+<p>A notice gets to <code>env</code> in one of two ways:</p>
+<pre><code>// Give each message of the room till/&lt;env&gt;/servers to the env.
+dovetail.subscribe(noticeRoom(env.environment), message =&gt; env.applyNotice(message))
+
+// Or, with no Dovetail client, read the versions at an interval.
+const env = await load(manifest, { watch: { interval: 60_000 } })</code></pre>
+<p>
+  Both read only the changed key again. Under <code>till run</code>, the values come from the
+  env vars, so <code>load()</code> cannot read a new value: use <code>till run --watch</code>,
+  which restarts the process.
+</p>
+
+<h2 id="inject">Public config for Ember</h2>
+<p>
+  In inject mode, the server fills the public config of the Ember app when it sends
+  <code>index.html</code>. <code>injectPublic()</code> fills the empty
+  <code>&lt;script type="application/json" id="till-public"&gt;</code> with the public keys
+  only. <code>@till-ts/node</code> has helpers for Express, Fastify, Hono, NestJS and React
+  Router, each in a subpath export. See <a href="ember.html#modes">Ember</a>.
+</p>
+<p class="file">src/server.ts</p>
+<pre><code>import { sendIndex, tillPublic } from '@till-ts/node/express'
+
+app.use(tillPublic(env))                          // res.send of a page with the tag
+app.get('*', sendIndex(env, 'dist/index.html'))   // the index.html of the Ember build</code></pre>
+<table>
+<thead>
+<tr><th scope="col">Framework</th><th scope="col">Import</th><th scope="col">Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Express</td><td><code>@till-ts/node/express</code></td><td><code>app.use(tillPublic(env))</code>, <code>sendIndex(env, file)</code></td></tr>
+<tr><td>Fastify</td><td><code>@till-ts/node/fastify</code></td><td><code>await app.register(tillPublic(env))</code></td></tr>
+<tr><td>Hono</td><td><code>@till-ts/node/hono</code></td><td><code>app.use(tillPublic(env))</code></td></tr>
+<tr><td>NestJS</td><td><code>@till-ts/node/nestjs</code></td><td><code>consumer.apply(TillPublicMiddleware(env)).forRoutes('*')</code></td></tr>
+<tr><td>React Router</td><td><code>@till-ts/node/react-router</code></td><td><code>tillPublicJson(env)</code> in the root loader</td></tr>
+</tbody>
+</table>
+
+<h2 id="next">Next.js</h2>
+<p>
+  <code>@till-ts/next</code> gives the public keys to Next.js as <code>NEXT_PUBLIC_*</code> env
+  vars. Next.js puts each <code>NEXT_PUBLIC_*</code> value in the browser bundle, so only public
+  keys get these names. Server code reads the other keys with <code>load()</code>.
+</p>
+<p class="file">next.config.ts</p>
+<pre><code>import { withTill } from '@till-ts/next'
+import { manifest } from './src/till.gen'
+
+export default withTill({ reactStrictMode: true }, { manifest })</code></pre>
+<p>Run the build under <code>till run</code>, so the values are in the env:</p>
+<pre><code>till run -e production -- next build</code></pre>
+<p>
+  The build fails if a secret or server key has a <code>NEXT_PUBLIC_</code> name, or is in the
+  <code>env</code> of the config. Browser code reads the public keys, typed:
+</p>
+<p class="file">app/checkout/form.tsx</p>
+<pre><code>import { tillPublic } from '@till-ts/next/client'
+import { manifest } from '../../src/till.gen'
+
+const config = tillPublic(manifest) // the public keys only, typed</code></pre>

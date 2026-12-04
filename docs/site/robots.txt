@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /till/_src/
+
+Sitemap: https://joegaudet.com/till/sitemap.xml

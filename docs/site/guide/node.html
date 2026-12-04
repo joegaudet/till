@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Node and Next.js · Till guide</title>
+    <meta name="description" content="Use Till in Node: @till-ts/node with load(), typed env, the check at start, env.on('change'), injectPublic(), and @till-ts/next for Next.js." />
+    <link rel="canonical" href="https://joegaudet.com/till/guide/node.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Till" />
+    <meta property="og:title" content="Node and Next.js · Till guide" />
+    <meta property="og:description" content="Use Till in Node: @till-ts/node with load(), typed env, the check at start, env.on('change'), injectPublic(), and @till-ts/next for Next.js." />
+    <meta property="og:url" content="https://joegaudet.com/till/guide/node.html" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="icon" href="../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../workbench-footer.css" />
+    <script src="../site.js" defer></script>
+  </head>
+  <body class="guide">
+    <a class="skip" href="#main">Skip to the content</a>
+    <nav class="site-nav" aria-label="Site">
+      <div class="container">
+        <ul>
+          <li class="brand">
+            <a href="../" class="brand-link"
+              ><img src="../logo.svg" alt="" width="28" height="28" /><strong>Till</strong></a
+            >
+          </li>
+        </ul>
+        <ul>
+          <li><a href="../guide/" aria-current="page">Guide</a></li>
+          <li class="wide-only"><a href="../#stores-title">Stores</a></li>
+          <li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="container guide-shell">
+      <aside class="guide-side">
+<p class="preview"><strong>Preview:</strong> Till is not released yet.</p>
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="./">Get started</a></li>
+<li><a href="manifest.html">The manifest</a></li>
+<li><a href="stores.html">Stores</a></li>
+</ul></li>
+<li><p>Hosts</p><ul>
+<li><a href="rails.html">Rails</a></li>
+<li><a href="django.html">Django</a></li>
+<li><a href="node.html" aria-current="page">Node and Next.js</a></li>
+<li><a href="edge.html">Edge runtimes</a></li>
+<li><a href="ember.html">Ember</a></li>
+</ul></li>
+<li><p>Operate</p><ul>
+<li><a href="sync.html">Sync</a></li>
+<li><a href="live-updates.html">Live updates</a></li>
+</ul></li>
+<li><p>Reference</p><ul>
+<li><a href="cli.html">CLI reference</a></li>
+<li><a href="security.html">Security model</a></li>
+</ul></li>
+</ul>
+</nav>
+      </aside>
+      <main id="main" class="doc">
+<p class="eyebrow">Hosts</p>
+<h1>Node and Next.js</h1>
+<p class="lead">
+  <code>@till-ts/node</code> gives typed access to the keys in Node. It can also read the stores
+  itself, so no env var holds a value. <code>@till-ts/next</code> gives the public keys to
+  Next.js.
+</p>
+<ul class="jump">
+  <li><a href="#install">Install</a></li>
+  <li><a href="#gen">The module</a></li>
+  <li><a href="#load">load()</a></li>
+  <li><a href="#boot">The start check</a></li>
+  <li><a href="#change">Live changes</a></li>
+  <li><a href="#inject">Public config for Ember</a></li>
+  <li><a href="#next">Next.js</a></li>
+</ul>
+
+<h2 id="install">Install</h2>
+<pre><code>pnpm add @till-ts/node
+pnpm add -D @till-ts/cli</code></pre>
+<p>
+  When <code>load()</code> reads the stores itself, also install the provider of each store
+  that the app uses, for example <code>@till-ts/aws</code>. Requirements: Node 22.12 or later.
+</p>
+
+<h2 id="gen">The module</h2>
+<p>Add the path of the TypeScript module to <code>till.yml</code>, then run <code>till gen</code>.</p>
+<pre><code>gen:
+  ts: src/till.gen.ts</code></pre>
+<p class="file">src/till.gen.ts · written by till gen</p>
+<pre><code>// Do not edit. Source: till.yml. Written by `till gen`.
+import { Enum } from '@real-enums/core'
+import { defineManifest, int, publicKey, secret, server, string, url } from '@till-ts/core'
+
+export class CheckoutMode extends Enum {
+  static Hosted = CheckoutMode.of('hosted')
+  static Embedded = CheckoutMode.of('embedded')
+}
+
+export const manifest = defineManifest({
+  DATABASE_URL: secret(url),
+  STRIPE_SECRET_KEY: secret(string),
+  STRIPE_PUBLISHABLE_KEY: publicKey(string),
+  CHECKOUT_MODE: publicKey(CheckoutMode, 'hosted'),
+  WEB_CONCURRENCY: server(int, 2),
+})</code></pre>
+<p>
+  <code>secret</code>, <code>server</code> and <code>publicKey</code> take the type, the default
+  and the options. Each <code>enum</code> key gets a Real Enums class. Commit the file, and run
+  <code>till gen --check</code> in CI.
+</p>
+
+<h2 id="load">load()</h2>
+<p class="file">src/server.ts</p>
+<pre><code>import { load } from '@till-ts/node'
+import { manifest } from './till.gen.ts'
+
+const env = await load(manifest)
+const stripe = new Stripe(env.STRIPE_SECRET_KEY) // string
+const workers = env.WEB_CONCURRENCY              // number, 2 by default</code></pre>
+<p><code>load()</code> gets the values in one of two ways:</p>
+<ul>
+  <li>Under <code>till run</code>, it reads <code>process.env</code>.</li>
+  <li>
+    Alone, it reads the stores with the same core and providers as the CLI. No env var holds the
+    value, so a crash report or <code>/proc/&lt;pid&gt;/environ</code> cannot show it.
+  </li>
+</ul>
+<p>
+  <code>load()</code> chooses the environment as the CLI does: its <code>env</code> argument,
+  then <code>TILL_ENV</code>, then the first local environment.
+</p>
+
+<h2 id="boot">The start check</h2>
+<p>
+  <code>load()</code> checks each key. If a key is missing or has a bad type, it throws
+  <code>TillMissingKeysError</code>. The error lists each problem at one time, with the key, the
+  kind and the type. It never shows a value.
+</p>
+<pre><code>$ node dist/server.js
+TillMissingKeysError: 1 key is missing for production
+  STRIPE_SECRET_KEY  secret  string</code></pre>
+
+<h2 id="change">Live changes</h2>
+<pre><code>let stripe = new Stripe(env.STRIPE_SECRET_KEY)
+
+env.on('change', () =&gt; {
+  stripe = new Stripe(env.STRIPE_SECRET_KEY)
+})</code></pre>
+<p>
+  With live updates, a server gets a notice when a key changes in a store. <code>load()</code>
+  then reads the new value in place and calls each <code>change</code> listener, so the app can
+  make a new client. The process does not restart. See <a href="live-updates.html">Live updates</a>.
+</p>
+<p>A notice gets to <code>env</code> in one of two ways:</p>
+<pre><code>// Give each message of the room till/&lt;env&gt;/servers to the env.
+dovetail.subscribe(noticeRoom(env.environment), message =&gt; env.applyNotice(message))
+
+// Or, with no Dovetail client, read the versions at an interval.
+const env = await load(manifest, { watch: { interval: 60_000 } })</code></pre>
+<p>
+  Both read only the changed key again. Under <code>till run</code>, the values come from the
+  env vars, so <code>load()</code> cannot read a new value: use <code>till run --watch</code>,
+  which restarts the process.
+</p>
+
+<h2 id="inject">Public config for Ember</h2>
+<p>
+  In inject mode, the server fills the public config of the Ember app when it sends
+  <code>index.html</code>. <code>injectPublic()</code> fills the empty
+  <code>&lt;script type="application/json" id="till-public"&gt;</code> with the public keys
+  only. <code>@till-ts/node</code> has helpers for Express, Fastify, Hono, NestJS and React
+  Router, each in a subpath export. See <a href="ember.html#modes">Ember</a>.
+</p>
+<p class="file">src/server.ts</p>
+<pre><code>import { sendIndex, tillPublic } from '@till-ts/node/express'
+
+app.use(tillPublic(env))                          // res.send of a page with the tag
+app.get('*', sendIndex(env, 'dist/index.html'))   // the index.html of the Ember build</code></pre>
+<table>
+<thead>
+<tr><th scope="col">Framework</th><th scope="col">Import</th><th scope="col">Use</th></tr>
+</thead>
+<tbody>
+<tr><td>Express</td><td><code>@till-ts/node/express</code></td><td><code>app.use(tillPublic(env))</code>, <code>sendIndex(env, file)</code></td></tr>
+<tr><td>Fastify</td><td><code>@till-ts/node/fastify</code></td><td><code>await app.register(tillPublic(env))</code></td></tr>
+<tr><td>Hono</td><td><code>@till-ts/node/hono</code></td><td><code>app.use(tillPublic(env))</code></td></tr>
+<tr><td>NestJS</td><td><code>@till-ts/node/nestjs</code></td><td><code>consumer.apply(TillPublicMiddleware(env)).forRoutes('*')</code></td></tr>
+<tr><td>React Router</td><td><code>@till-ts/node/react-router</code></td><td><code>tillPublicJson(env)</code> in the root loader</td></tr>
+</tbody>
+</table>
+
+<h2 id="next">Next.js</h2>
+<p>
+  <code>@till-ts/next</code> gives the public keys to Next.js as <code>NEXT_PUBLIC_*</code> env
+  vars. Next.js puts each <code>NEXT_PUBLIC_*</code> value in the browser bundle, so only public
+  keys get these names. Server code reads the other keys with <code>load()</code>.
+</p>
+<p class="file">next.config.ts</p>
+<pre><code>import { withTill } from '@till-ts/next'
+import { manifest } from './src/till.gen'
+
+export default withTill({ reactStrictMode: true }, { manifest })</code></pre>
+<p>Run the build under <code>till run</code>, so the values are in the env:</p>
+<pre><code>till run -e production -- next build</code></pre>
+<p>
+  The build fails if a secret or server key has a <code>NEXT_PUBLIC_</code> name, or is in the
+  <code>env</code> of the config. Browser code reads the public keys, typed:
+</p>
+<p class="file">app/checkout/form.tsx</p>
+<pre><code>import { tillPublic } from '@till-ts/next/client'
+import { manifest } from '../../src/till.gen'
+
+const config = tillPublic(manifest) // the public keys only, typed</code></pre>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="django.html" rel="prev"><span>Before</span>Django</a>
+<a class="pager-next" href="edge.html" rel="next"><span>Next</span>Edge runtimes</a>
+</nav>
+      </main>
+    </div>
+    <!-- workbench-footer: written by scripts/build-site.mjs with scripts/workbench-footer/; do not edit -->
+    <!-- prettier-ignore -->
+    <footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../"><img src="../logo.svg" alt="" width="24" height="24">Till</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../">Home</a></li>
+<li><a href="../guide/">Guide</a></li>
+<li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+<li><a href="https://github.com/joegaudet/till/blob/main/CONTRIBUTING.md">Contributing</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> More from Ember Workbench</a>
+<ul class="wb-tools">
+<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://joegaudet.com/skillsaw/"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</footer>
+    <!-- /workbench-footer -->
+  </body>
+</html>

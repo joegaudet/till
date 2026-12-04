@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Get started · Till guide</title>
+    <meta name="description" content="Install Till, write a first till.yml from a .env file, start the app with till run, and check production before a deploy." />
+    <link rel="canonical" href="https://joegaudet.com/till/guide/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Till" />
+    <meta property="og:title" content="Get started · Till guide" />
+    <meta property="og:description" content="Install Till, write a first till.yml from a .env file, start the app with till run, and check production before a deploy." />
+    <meta property="og:url" content="https://joegaudet.com/till/guide/" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="icon" href="../logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../workbench-footer.css" />
+    <script src="../site.js" defer></script>
+  </head>
+  <body class="guide">
+    <a class="skip" href="#main">Skip to the content</a>
+    <nav class="site-nav" aria-label="Site">
+      <div class="container">
+        <ul>
+          <li class="brand">
+            <a href="../" class="brand-link"
+              ><img src="../logo.svg" alt="" width="28" height="28" /><strong>Till</strong></a
+            >
+          </li>
+        </ul>
+        <ul>
+          <li><a href="../guide/" aria-current="page">Guide</a></li>
+          <li class="wide-only"><a href="../#stores-title">Stores</a></li>
+          <li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="container guide-shell">
+      <aside class="guide-side">
+<p class="preview"><strong>Preview:</strong> Till is not released yet.</p>
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="./" aria-current="page">Get started</a></li>
+<li><a href="manifest.html">The manifest</a></li>
+<li><a href="stores.html">Stores</a></li>
+</ul></li>
+<li><p>Hosts</p><ul>
+<li><a href="rails.html">Rails</a></li>
+<li><a href="django.html">Django</a></li>
+<li><a href="node.html">Node and Next.js</a></li>
+<li><a href="edge.html">Edge runtimes</a></li>
+<li><a href="ember.html">Ember</a></li>
+</ul></li>
+<li><p>Operate</p><ul>
+<li><a href="sync.html">Sync</a></li>
+<li><a href="live-updates.html">Live updates</a></li>
+</ul></li>
+<li><p>Reference</p><ul>
+<li><a href="cli.html">CLI reference</a></li>
+<li><a href="security.html">Security model</a></li>
+</ul></li>
+</ul>
+</nav>
+      </aside>
+      <main id="main" class="doc">
+<p class="eyebrow">Start</p>
+<h1>Get started</h1>
+<p class="lead">
+  Till gives your app one manifest, <code>till.yml</code>, for each secret and setting. On this
+  page, you write a first <code>till.yml</code> and start your app with it.
+</p>
+<ul class="jump">
+  <li><a href="#what">What Till does</a></li>
+  <li><a href="#requirements">Requirements</a></li>
+  <li><a href="#install">Install</a></li>
+  <li><a href="#init">Write till.yml</a></li>
+  <li><a href="#run">Start the app</a></li>
+  <li><a href="#check">Check before a deploy</a></li>
+  <li><a href="#move">Move from .env files</a></li>
+</ul>
+
+<h2 id="what">What Till does</h2>
+<p>
+  <code>till.yml</code> lists each key that the app needs. For each environment, a key has a
+  reference to a store, a literal value or a default. Till reads the values when a process
+  starts, checks their types and gives them to the process. Till writes no file and keeps no
+  value.
+</p>
+<p>
+  The values stay in the stores that your team uses: 1Password, AWS Secrets Manager, AWS SSM
+  Parameter Store, HashiCorp Vault, OpenBao, GCP Secret Manager or Azure Key Vault. The stores
+  keep the encryption, the access lists, the audit logs and the rotation.
+</p>
+
+<h2 id="requirements">Requirements</h2>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Host</th><th scope="col">Versions</th></tr>
+</thead>
+<tbody>
+<tr><td>Node</td><td>22.12 or later</td></tr>
+<tr><td>Ember</td><td>6 or later</td></tr>
+<tr><td>Ruby and Rails</td><td>Ruby 3.3 or later, Rails 7.1 or later</td></tr>
+<tr><td>Python and Django</td><td>Python 3.11 or later, Django 4.2 LTS or later</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+  You also need read access to a store. For a first try, the 1Password app or an AWS profile is
+  sufficient.
+</p>
+
+<h2 id="install">Install</h2>
+<div class="callout">
+  <p>
+    Till is not released. The packages on this page are not on npm, RubyGems or PyPI yet, so
+    these commands do not work yet.
+  </p>
+</div>
+<p>
+  The CLI is <code>@till-ts/cli</code>. It is also one binary for each platform. The gem
+  <code>till</code> and the Python package <code>till-core</code> carry this binary, so a Rails
+  or Django app needs no Node.
+</p>
+<h3>Node and Ember</h3>
+<pre><code>pnpm add -D @till-ts/cli @till-ts/1password @till-ts/aws</code></pre>
+<p>
+  Each store is an optional package. Install only the stores that the app uses. The other
+  stores are <code>@till-ts/vault</code>, <code>@till-ts/gcp</code> and
+  <code>@till-ts/azure</code>.
+</p>
+<h3>Rails</h3>
+<pre><code>bundle add till till-rails</code></pre>
+<h3>Django</h3>
+<pre><code>pip install till-core till-django</code></pre>
+
+<h2 id="init">Write till.yml</h2>
+<p>If the app has a <code>.env</code> file, start from it.</p>
+<pre><code>till init --from .env</code></pre>
+<p>
+  <code>till init</code> reads the names in <code>.env</code>. It writes <code>till.yml</code>
+  with each name and a kind for each key. It copies no value.
+</p>
+<p>Then do these steps:</p>
+<ol>
+  <li>
+    Examine the kind of each key. Till guesses the kind from the name. Give the kind
+    <code>public</code> only to a key that is safe in a browser.
+  </li>
+  <li>
+    Put each value in a store, for example in 1Password or in the AWS console. Till does not
+    write to stores.
+  </li>
+  <li>For each environment, give each key a reference to its value.</li>
+</ol>
+<p>This is a small <code>till.yml</code>:</p>
+<p class="file">till.yml</p>
+<pre><code>version: 1
+
+environments:
+  development: { local: true }
+  production: {}
+
+keys:
+  DATABASE_URL:
+    kind: secret
+    type: url
+    development: postgres://localhost/acme_dev
+    production: aws-sm://acme/production/app#database_url
+
+  STRIPE_SECRET_KEY:
+    kind: secret
+    development: op://Acme Dev/Stripe/secret_key
+    production: aws-sm://acme/production/app#stripe_secret_key
+
+  WEB_CONCURRENCY:
+    kind: server
+    type: int
+    default: 2</code></pre>
+<p>
+  The literal <code>postgres://localhost/acme_dev</code> is permitted because
+  <code>development</code> has <code>local: true</code>. <a href="manifest.html">The manifest</a>
+  tells each field.
+</p>
+
+<h2 id="run">Start the app</h2>
+<pre><code>till run -- bin/dev</code></pre>
+<p>
+  <code>till run</code> reads the values of the environment and checks their types. Then it
+  starts the command with the values as env vars, and with <code>TILL_ENV</code>. It writes no
+  file.
+</p>
+<pre><code>$ till run -- bin/dev
+till 0.1.0 · environment development
+  ✓ literal                 1 key
+  ✓ default                 1 key
+  ✓ 1Password · Acme Dev    1 key
+  ✓ 3 of 3 keys resolved, types valid
+Start bin/dev with 3 env vars. No file written.</code></pre>
+<p>
+  If the 1Password app is locked, the app asks you to unlock it. Till sees no password.
+</p>
+<p>Till chooses the environment in this order:</p>
+<ol>
+  <li>the <code>-e</code> or <code>--env</code> option;</li>
+  <li>the env var <code>TILL_ENV</code>;</li>
+  <li>the first environment with <code>local: true</code>, in the order of <code>till.yml</code>.</li>
+</ol>
+<p>If none of these gives an environment, the command stops with the error <code>no environment</code>.</p>
+
+<h2 id="check">Check before a deploy</h2>
+<pre><code>till check -e production</code></pre>
+<p>
+  <code>till check</code> reads each value of the environment and checks its type. It exits with
+  1 when a key is missing, when Till cannot read it, or when its type is bad. The output names
+  the key, the kind and the reference. It never shows the value.
+</p>
+<ul>
+  <li><code>till check --all</code> checks each environment.</li>
+  <li>
+    <code>till check --refs-only</code> checks the syntax of the references only. It needs no
+    access to a store, so it can run on each pull request.
+  </li>
+</ul>
+
+<h2 id="move">Move from .env files</h2>
+<p>Do these steps in this order. Steps 1 to 3 have a rollback.</p>
+<ol>
+  <li>Run <code>till init --from .env</code>. Examine the kind of each key.</li>
+  <li>
+    Put each value in a store. The old <code>.env</code> files and the platform values stay, so
+    you can go back.
+  </li>
+  <li>
+    Make <code>till check --all</code> pass in CI. Then put <code>till run --</code> in front of
+    each start command.
+  </li>
+  <li>
+    Delete the <code>.env</code> files and the chat messages that hold values. Rotate each value
+    that was in a chat message.
+  </li>
+</ol>
+<p>
+  Do not undo step 4. The old copies are the leak that Till removes. To stop with Till, remove
+  <code>till run --</code> from the start commands and give the env vars as before. The values
+  stay in the stores.
+</p>
+
+<h2 id="next">Next steps</h2>
+<ul>
+  <li><a href="manifest.html">The manifest</a>: kinds, types, environments and references.</li>
+  <li><a href="stores.html">Stores</a>: the identity that Till uses for each store.</li>
+  <li>
+    The hosts: <a href="rails.html">Rails</a>, <a href="django.html">Django</a>,
+    <a href="node.html">Node and Next.js</a>, <a href="edge.html">edge runtimes</a> and
+    <a href="ember.html">Ember</a>.
+  </li>
+  <li><a href="security.html">Security model</a>: what Till does with a value.</li>
+</ul>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-next" href="manifest.html" rel="next"><span>Next</span>The manifest</a>
+</nav>
+      </main>
+    </div>
+    <!-- workbench-footer: written by scripts/build-site.mjs with scripts/workbench-footer/; do not edit -->
+    <!-- prettier-ignore -->
+    <footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../"><img src="../logo.svg" alt="" width="24" height="24">Till</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../">Home</a></li>
+<li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+<li><a href="https://github.com/joegaudet/till/blob/main/CONTRIBUTING.md">Contributing</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> More from Ember Workbench</a>
+<ul class="wb-tools">
+<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://joegaudet.com/skillsaw/"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</footer>
+    <!-- /workbench-footer -->
+  </body>
+</html>
