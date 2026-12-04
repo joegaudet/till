@@ -1,0 +1,60 @@
+{
+  "name": "@till-ts/vite",
+  "version": "0.1.0",
+  "description": "Till for Vite: the virtual module virtual:till/public with the public keys only, bake and inject modes, and two guards that fail the build when a secret gets into browser code.",
+  "keywords": [
+    "till",
+    "vite",
+    "vite-plugin",
+    "ember",
+    "secrets",
+    "env"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/till.git",
+    "directory": "packages/vite"
+  },
+  "homepage": "https://joegaudet.com/till/",
+  "bugs": "https://github.com/joegaudet/till/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./client.d.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "client.d.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@till-ts/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "vite": ">=6"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

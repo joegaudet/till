@@ -1,0 +1,66 @@
+{
+  "name": "@till-ts/cli",
+  "version": "0.1.0",
+  "description": "The Till CLI: till run, check, gen, scan, sync and watch. One manifest for secrets and env config.",
+  "keywords": [
+    "till",
+    "secrets",
+    "env",
+    "dotenv",
+    "1password",
+    "aws",
+    "vault",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/till.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://joegaudet.com/till/",
+  "bugs": "https://github.com/joegaudet/till/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "till": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "binary": "node scripts/binary.mjs"
+  },
+  "dependencies": {
+    "@till-ts/core": "workspace:*",
+    "@till-ts/1password": "workspace:*",
+    "@till-ts/aws": "workspace:*",
+    "@till-ts/vault": "workspace:*",
+    "@till-ts/gcp": "workspace:*",
+    "@till-ts/azure": "workspace:*",
+    "@till-ts/dovetail": "workspace:*",
+    "libsodium-wrappers": "^0.8.4"
+  },
+  "devDependencies": {
+    "@types/libsodium-wrappers": "^0.8.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "name": "@till-ts/node",
+  "version": "0.1.0",
+  "description": "Till for Node: load() gives typed access to the keys of till.yml, from the env or the stores, with live changes and the public config for Ember.",
+  "keywords": [
+    "till",
+    "node",
+    "secrets",
+    "env",
+    "config",
+    "express",
+    "fastify",
+    "hono"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/till.git",
+    "directory": "packages/node"
+  },
+  "homepage": "https://joegaudet.com/till/",
+  "bugs": "https://github.com/joegaudet/till/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./express": {
+      "types": "./dist/express.d.ts",
+      "default": "./dist/express.js"
+    },
+    "./fastify": {
+      "types": "./dist/fastify.d.ts",
+      "default": "./dist/fastify.js"
+    },
+    "./hono": {
+      "types": "./dist/hono.d.ts",
+      "default": "./dist/hono.js"
+    },
+    "./nestjs": {
+      "types": "./dist/nestjs.d.ts",
+      "default": "./dist/nestjs.js"
+    },
+    "./react-router": {
+      "types": "./dist/react-router.d.ts",
+      "default": "./dist/react-router.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@till-ts/core": "workspace:*",
+    "@till-ts/dovetail": "workspace:*"
+  },
+  "peerDependencies": {
+    "@till-ts/1password": "workspace:^",
+    "@till-ts/aws": "workspace:^",
+    "@till-ts/vault": "workspace:^",
+    "@till-ts/gcp": "workspace:^",
+    "@till-ts/azure": "workspace:^"
+  },
+  "peerDependenciesMeta": {
+    "@till-ts/1password": {
+      "optional": true
+    },
+    "@till-ts/aws": {
+      "optional": true
+    },
+    "@till-ts/vault": {
+      "optional": true
+    },
+    "@till-ts/gcp": {
+      "optional": true
+    },
+    "@till-ts/azure": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@till-ts/1password": "workspace:*",
+    "@till-ts/aws": "workspace:*",
+    "@till-ts/vault": "workspace:*",
+    "@till-ts/gcp": "workspace:*",
+    "@till-ts/azure": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
