@@ -1,0 +1,50 @@
+{
+  "name": "@till-ts/azure",
+  "version": "0.1.0",
+  "description": "The Azure Key Vault store for Till: azure-kv:// references.",
+  "keywords": [
+    "till",
+    "secrets",
+    "env",
+    "azure",
+    "key-vault"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/till.git",
+    "directory": "packages/azure"
+  },
+  "homepage": "https://joegaudet.com/till/",
+  "bugs": "https://github.com/joegaudet/till/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@till-ts/core": "workspace:*",
+    "@azure/identity": "^4.14.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

@@ -1,0 +1,7 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Starts the standalone Till CLI that the gem carries in libexec/.
+require_relative "../lib/till/binary"
+
+exit Till::Binary.run(ARGV)

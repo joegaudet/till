@@ -1,0 +1,54 @@
+{
+  "name": "@till-ts/next",
+  "version": "0.1.0",
+  "description": "Till for Next.js: the public keys of till.yml as NEXT_PUBLIC_* env vars, typed, and a build error for a secret with a NEXT_PUBLIC_ name.",
+  "keywords": [
+    "till",
+    "nextjs",
+    "next",
+    "secrets",
+    "env",
+    "config"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/till.git",
+    "directory": "packages/next"
+  },
+  "homepage": "https://joegaudet.com/till/",
+  "bugs": "https://github.com/joegaudet/till/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@till-ts/core": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

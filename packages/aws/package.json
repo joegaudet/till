@@ -1,0 +1,54 @@
+{
+  "name": "@till-ts/aws",
+  "version": "0.1.0",
+  "description": "The AWS stores for Till: Secrets Manager (aws-sm://) and SSM Parameter Store (aws-ssm://).",
+  "keywords": [
+    "till",
+    "secrets",
+    "env",
+    "aws",
+    "secrets-manager",
+    "ssm",
+    "parameter-store"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/till.git",
+    "directory": "packages/aws"
+  },
+  "homepage": "https://joegaudet.com/till/",
+  "bugs": "https://github.com/joegaudet/till/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@till-ts/core": "workspace:*",
+    "@aws-sdk/client-secrets-manager": "^3.1184.0",
+    "@aws-sdk/client-ssm": "^3.1184.0",
+    "@aws-sdk/client-sts": "^3.1184.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

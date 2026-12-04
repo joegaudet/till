@@ -1,0 +1,61 @@
+{
+  "name": "@till-ts/ember",
+  "version": "0.1.0",
+  "description": "Till for Ember: a v2 addon with the till service, typed public config, live updates and test helpers. Only public keys reach the browser.",
+  "keywords": [
+    "ember-addon",
+    "till",
+    "ember",
+    "embroider",
+    "secrets",
+    "config"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/till.git",
+    "directory": "packages/ember"
+  },
+  "homepage": "https://joegaudet.com/till/",
+  "bugs": "https://github.com/joegaudet/till/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./test-support": {
+      "types": "./dist/test-support.d.ts",
+      "default": "./dist/test-support.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "addon-main.cjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@till-ts/core": "workspace:*",
+    "@embroider/addon-shim": "^1.10.0"
+  },
+  "peerDependencies": {
+    "ember-source": ">=6.0.0"
+  },
+  "ember-addon": {
+    "version": 2,
+    "type": "addon",
+    "main": "addon-main.cjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

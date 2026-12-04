@@ -1,0 +1,44 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./packages/core"
+    },
+    {
+      "path": "./packages/1password"
+    },
+    {
+      "path": "./packages/aws"
+    },
+    {
+      "path": "./packages/vault"
+    },
+    {
+      "path": "./packages/gcp"
+    },
+    {
+      "path": "./packages/azure"
+    },
+    {
+      "path": "./packages/dovetail"
+    },
+    {
+      "path": "./packages/cli"
+    },
+    {
+      "path": "./packages/node"
+    },
+    {
+      "path": "./packages/next"
+    },
+    {
+      "path": "./packages/edge"
+    },
+    {
+      "path": "./packages/vite"
+    },
+    {
+      "path": "./packages/ember"
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sync · Till guide</title>
+    <meta name="description" content="Push values to Vercel, Netlify, Heroku, Render, Fly, GitHub Actions and Cloudflare with till sync. Read the plan, apply it, and see how TILL_SYNC compares versions, never values." />
+    <link rel="canonical" href="https://joegaudet.com/till/guide/sync.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Till" />
+    <meta property="og:title" content="Sync · Till guide" />
+    <meta property="og:description" content="Push values to Vercel, Netlify, Heroku, Render, Fly, GitHub Actions and Cloudflare with till sync. Read the plan, apply it, and see how TILL_SYNC compares versions, never values." />
+    <meta property="og:url" content="https://joegaudet.com/till/guide/sync.html" />
+    <meta property="og:image" content="https://joegaudet.com/till/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Till: one manifest for each secret and setting." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../workbench-footer.css" />
+    <script src="../site.js" defer></script>
+  </head>
+  <body class="guide">
+    <a class="skip" href="#main">Skip to the content</a>
+    <nav class="site-nav" aria-label="Site">
+      <div class="container">
+        <ul>
+          <li class="brand">
+            <a href="../" class="brand-link"
+              ><img src="../logo.svg" alt="" width="28" height="28" /><strong>Till</strong></a
+            >
+          </li>
+        </ul>
+        <ul>
+          <li><a href="../guide/" aria-current="page">Guide</a></li>
+          <li class="wide-only"><a href="../#stores-title">Stores</a></li>
+          <li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="container guide-shell">
+      <aside class="guide-side">
+<p class="preview"><strong>Preview:</strong> Till is not released yet.</p>
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="./">Get started</a></li>
+<li><a href="manifest.html">The manifest</a></li>
+<li><a href="stores.html">Stores</a></li>
+</ul></li>
+<li><p>Hosts</p><ul>
+<li><a href="rails.html">Rails</a></li>
+<li><a href="django.html">Django</a></li>
+<li><a href="node.html">Node and Next.js</a></li>
+<li><a href="edge.html">Edge runtimes</a></li>
+<li><a href="ember.html">Ember</a></li>
+</ul></li>
+<li><p>Operate</p><ul>
+<li><a href="sync.html" aria-current="page">Sync</a></li>
+<li><a href="live-updates.html">Live updates</a></li>
+</ul></li>
+<li><p>Reference</p><ul>
+<li><a href="cli.html">CLI reference</a></li>
+<li><a href="security.html">Security model</a></li>
+</ul></li>
+</ul>
+</nav>
+      </aside>
+      <main id="main" class="doc">
+<p class="eyebrow">Operate</p>
+<h1>Sync</h1>
+<p class="lead">
+  <code>till sync</code> pushes values to the platforms that cannot read a store: Vercel,
+  Netlify, Heroku, Render, Fly, GitHub Actions and Cloudflare.
+</p>
+<ul class="jump">
+  <li><a href="#when">When to sync</a></li>
+  <li><a href="#targets">Targets</a></li>
+  <li><a href="#plan">Read the plan</a></li>
+  <li><a href="#apply">Apply the plan</a></li>
+  <li><a href="#record">The TILL_SYNC record</a></li>
+  <li><a href="#stop">Stop a sync</a></li>
+</ul>
+
+<h2 id="when">When to sync</h2>
+<ul>
+  <li>
+    A host on AWS, GCP or Azure reads the stores at start with its own identity. It needs no
+    sync.
+  </li>
+  <li>
+    A platform with no identity in a store gets the values by sync. Examples are Vercel,
+    Heroku, GitHub Actions and Cloudflare Workers.
+  </li>
+  <li>A host that must start during an outage of a store also gets its values by sync.</li>
+</ul>
+
+<h2 id="targets">Targets</h2>
+<p class="file">till.yml</p>
+<pre><code>targets:
+  vercel-web:
+    type: vercel
+    project: acme-web
+    token: op://Acme CI/Vercel/deploy_token
+    environments: { production: production, staging: preview }
+    kinds: [public]
+
+  gh-deploy:
+    type: github
+    repo: acme/api
+    token: op://Acme CI/GitHub/sync_token
+    environments: { production: production }
+    kinds: [secret]</code></pre>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Field</th><th scope="col">Contents</th></tr>
+</thead>
+<tbody>
+<tr><td><code>type</code></td><td><code>vercel</code>, <code>netlify</code>, <code>heroku</code>, <code>render</code>, <code>fly</code>, <code>github</code> or <code>cloudflare</code>.</td></tr>
+<tr><td><code>token</code></td><td>The deploy token. It is a reference too, or an env var name in the form <code>env:NAME</code>.</td></tr>
+<tr><td><code>environments</code></td><td>A map from an environment of <code>till.yml</code> to an environment of the platform.</td></tr>
+<tr><td><code>kinds</code></td><td>The kinds to send. The default is all kinds.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each type also has its own fields, and its own meaning for the values of <code>environments</code>:</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Type</th><th scope="col">Fields</th><th scope="col">The value of <code>environments</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>vercel</code></td><td><code>project</code>, and <code>team</code> if necessary.</td><td>The Vercel environment: <code>production</code>, <code>preview</code> or <code>development</code>.</td></tr>
+<tr><td><code>netlify</code></td><td><code>site</code> and <code>account</code>.</td><td>The deploy context, for example <code>production</code>.</td></tr>
+<tr><td><code>heroku</code></td><td>None.</td><td>The Heroku app.</td></tr>
+<tr><td><code>render</code></td><td>None.</td><td>The Render service ID.</td></tr>
+<tr><td><code>fly</code></td><td>None.</td><td>The Fly app.</td></tr>
+<tr><td><code>github</code></td><td><code>repo</code> (<code>owner/name</code>).</td><td>A GitHub environment, or <code>repo</code> for the secrets of the repository.</td></tr>
+<tr><td><code>cloudflare</code></td><td><code>account</code>.</td><td>The Worker script.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="plan">Read the plan</h2>
+<pre><code>$ till sync vercel-web -e production --plan
+till sync vercel-web · production → production · plan only
+  +  SENTRY_DSN              public  new
+  ~  STRIPE_PUBLISHABLE_KEY  public  version changed
+  =  CHECKOUT_MODE           public
+2 to write, 1 the same. Plan only: nothing was written.</code></pre>
+<p>
+  <code>--plan</code> compares the version of each value in the store with the record on the
+  target. It shows each key to add (<code>+</code>), to change (<code>~</code>) and with no change
+  (<code>=</code>). It writes nothing and shows no value.
+</p>
+
+<h2 id="apply">Apply the plan</h2>
+<pre><code>$ till sync vercel-web -e production
+till sync vercel-web · production → production
+  +  SENTRY_DSN              public  new
+  ~  STRIPE_PUBLISHABLE_KEY  public  version changed
+  =  CHECKOUT_MODE           public
+✓ wrote 2 keys and the TILL_SYNC record. No value was printed.
+Vercel reads new values at the next deploy.</code></pre>
+<p>
+  <code>till sync</code> writes each changed key, then the record. Till starts no deploy. The
+  output tells you which deploy to start.
+</p>
+<p>
+  <code>--prune</code> also removes each variable that the last record holds and that
+  <code>till.yml</code> no longer sends. Sync never removes a variable that it did not write.
+</p>
+
+<h2 id="record">The TILL_SYNC record</h2>
+<p>
+  Some platforms cannot give a value back. For example, GitHub secrets are write-only. So Till
+  compares versions, never values. It keeps the version of each key that it wrote in the variable
+  <code>TILL_SYNC</code> on the target. A version is not a secret.
+</p>
+<pre><code>{"v":1,"env":"production","keys":{"STRIPE_PUBLISHABLE_KEY":"&lt;version&gt;"}}</code></pre>
+<p>
+  Fly and Cloudflare cannot read their variables back. On them, the record is the name of a
+  marker secret: <code>TILL_SYNC_</code> and the first 16 hex digits of the SHA-256 of the record.
+  If the marker is there, the target is in sync. If not, sync writes all keys.
+</p>
+
+<h2 id="stop">Stop a sync</h2>
+<p>
+  Stop the sync. The values that it wrote stay on the platform, so the apps continue to start.
+  If necessary, remove <code>TILL_SYNC</code> by hand.
+</p>
+<p>
+  To sync when a value changes in a store, add the target to <code>sync_on_change</code>. See
+  <a href="live-updates.html">Live updates</a>.
+</p>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="ember.html" rel="prev"><span>Before</span>Ember</a>
+<a class="pager-next" href="live-updates.html" rel="next"><span>Next</span>Live updates</a>
+</nav>
+      </main>
+    </div>
+    <!-- workbench-footer: written by scripts/build-site.mjs with scripts/workbench-footer/; do not edit -->
+    <!-- prettier-ignore -->
+    <footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../"><img src="../logo.svg" alt="" width="24" height="24">Till</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../">Home</a></li>
+<li><a href="../guide/">Guide</a></li>
+<li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+<li><a href="https://github.com/joegaudet/till/blob/main/CONTRIBUTING.md">Contributing</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> More from Ember Workbench</a>
+<ul class="wb-tools">
+<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://joegaudet.com/skillsaw/"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</footer>
+    <!-- /workbench-footer -->
+  </body>
+</html>

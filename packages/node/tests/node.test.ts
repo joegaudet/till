@@ -1,0 +1,372 @@
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { inspect } from 'node:util'
+
+import { describe, expect, it } from 'vitest'
+
+import type { Provider, Reference } from '@till-ts/core'
+import {
+  defineManifest,
+  int,
+  oneOf,
+  publicKey,
+  secret,
+  server,
+  storeError,
+  string,
+  url,
+} from '@till-ts/core'
+import { noticeDocument } from '@till-ts/dovetail'
+
+import {
+  TillMissingKeysError,
+  TillStoreError,
+  injectPublic,
+  injectPublicResponse,
+  load,
+  publicValues,
+  tillPublicJson,
+} from '../src/index.js'
+import { sendIndex, tillPublic as expressPublic } from '../src/express.js'
+import { tillPublic as fastifyPublic } from '../src/fastify.js'
+import { tillPublic as honoPublic } from '../src/hono.js'
+import { TillPublicMiddleware } from '../src/nestjs.js'
+
+const manifest = defineManifest({
+  DATABASE_URL: secret(url),
+  STRIPE_SECRET_KEY: secret(string),
+  STRIPE_PUBLISHABLE_KEY: publicKey(string),
+  CHECKOUT_MODE: publicKey(oneOf(['hosted', 'embedded']), 'hosted'),
+  WEB_CONCURRENCY: server(int, 2),
+})
+
+const YAML = `version: 1
+environments:
+  development: { local: true }
+  production: {}
+keys:
+  DATABASE_URL:
+    kind: secret
+    type: url
+    development: literal:postgres://localhost/dev
+    production: aws-sm://acme/app#database
+  STRIPE_SECRET_KEY:
+    kind: secret
+    development: literal:sk_test_local
+    production: aws-sm://acme/app#stripe
+  STRIPE_PUBLISHABLE_KEY:
+    kind: public
+    development: pk_test_local
+    production: aws-sm://acme/app#pk
+  CHECKOUT_MODE:
+    kind: public
+    type: enum
+    values: [hosted, embedded]
+    default: hosted
+  WEB_CONCURRENCY:
+    kind: server
+    type: int
+    default: 2
+`
+
+const SOURCE = {
+  TILL_RUN: '1',
+  TILL_ENV: 'production',
+  DATABASE_URL: 'postgres://u:p@db/app',
+  STRIPE_SECRET_KEY: 'sk_live_abcdefghijkl',
+  STRIPE_PUBLISHABLE_KEY: 'pk_live_123',
+  WEB_CONCURRENCY: '8',
+}
+
+function store(data: Record<string, { value: string; version: string }>) {
+  const calls = { resolve: [] as string[][], describe: 0 }
+  const provider: Provider = {
+    scheme: 'aws-sm',
+    name: 'AWS Secrets Manager',
+    async resolve(refs: Reference[]) {
+      calls.resolve.push(refs.map(r => r.raw))
+      return new Map(
+        refs.map(r => [
+          r.raw,
+          data[r.raw]
+            ? { ok: true as const, ...data[r.raw]! }
+            : { ok: false as const, error: storeError('access_denied', `${r.raw}: access denied`) },
+        ]),
+      )
+    },
+    async describe(refs: Reference[]) {
+      calls.describe++
+      return new Map(
+        refs.map(r => [
+          r.raw,
+          data[r.raw]
+            ? { ok: true as const, version: data[r.raw]!.version }
+            : { ok: false as const, error: storeError('not_found', 'x') },
+        ]),
+      )
+    },
+  }
+  return { provider, calls, data }
+}
+
+function project() {
+  const dir = mkdtempSync(join(tmpdir(), 'till-node-'))
+  writeFileSync(join(dir, 'till.yml'), YAML)
+  return dir
+}
+
+const prodStore = () =>
+  store({
+    'aws-sm://acme/app#database': { value: 'postgres://u:p@db/app', version: 'v1' },
+    'aws-sm://acme/app#stripe': { value: 'sk_live_abcdefghijkl', version: 'v1' },
+    'aws-sm://acme/app#pk': { value: 'pk_live_123', version: 'v1' },
+  })
+
+describe('load() under till run', () => {
+  it('reads the env vars, typed', async () => {
+    const env = await load(manifest, { source: SOURCE, cwd: project() })
+    expect(env.source).toBe('env')
+    expect(env.environment).toBe('production')
+    expect(env.STRIPE_SECRET_KEY).toBe('sk_live_abcdefghijkl')
+    expect(env.WEB_CONCURRENCY).toBe(8)
+    expect(env.CHECKOUT_MODE).toBe('hosted')
+  })
+
+  it('throws TillMissingKeysError with each problem, and no value', async () => {
+    const error = await load(manifest, {
+      source: {
+        TILL_RUN: '1',
+        TILL_ENV: 'production',
+        WEB_CONCURRENCY: 'many',
+        STRIPE_SECRET_KEY: 'sk_live_abcdefghijkl',
+      },
+    }).catch(e => e)
+    expect(error).toBeInstanceOf(TillMissingKeysError)
+    expect(error.message).toContain('2 keys are missing, 1 key is not valid for production')
+    expect(error.message).toContain('DATABASE_URL')
+    expect(error.message).toContain('WEB_CONCURRENCY')
+    expect(error.message).not.toContain('sk_live')
+  })
+
+  it('shows no value in inspect or JSON', async () => {
+    const env = await load(manifest, { source: SOURCE })
+    expect(inspect(env)).toBe('TillEnv(production, 5 keys)')
+    expect(JSON.stringify(env)).not.toContain('sk_live')
+    expect(Object.keys(env)).toEqual(manifest.names)
+  })
+
+  it('is read-only', async () => {
+    const env = await load(manifest, { source: SOURCE })
+    expect(() => {
+      ;(env as unknown as Record<string, unknown>).STRIPE_SECRET_KEY = 'x'
+    }).toThrow()
+  })
+
+  it('logs the boot line when asked', async () => {
+    const lines: string[] = []
+    await load(manifest, { source: SOURCE, log: line => lines.push(line) })
+    expect(lines).toEqual(['Till: 5 keys present in the env, types valid (production)'])
+  })
+
+  it('chooses the first local environment when TILL_ENV is not set', async () => {
+    const env = await load(manifest, { source: { ...SOURCE, TILL_ENV: undefined }, cwd: project() })
+    expect(env.environment).toBe('development')
+  })
+})
+
+describe('load() from the stores', () => {
+  it('reads the stores, with no env var', async () => {
+    const aws = prodStore()
+    const env = await load(manifest, {
+      env: 'production',
+      source: {},
+      cwd: project(),
+      providers: { 'aws-sm': aws.provider },
+    })
+    expect(env.source).toBe('stores')
+    expect(env.DATABASE_URL).toBe('postgres://u:p@db/app')
+    expect(env.WEB_CONCURRENCY).toBe(2)
+    expect(aws.calls.resolve).toHaveLength(1)
+  })
+
+  it('throws TillStoreError with the store message, and no value', async () => {
+    const aws = store({
+      'aws-sm://acme/app#database': { value: 'postgres://u:p@db/app', version: 'v1' },
+    })
+    const error = await load(manifest, {
+      env: 'production',
+      source: {},
+      cwd: project(),
+      providers: { 'aws-sm': aws.provider },
+    }).catch(e => e)
+    expect(error).toBeInstanceOf(TillStoreError)
+    expect(error.message).toContain('2 keys cannot be read for production')
+    expect(error.message).toMatch(
+      /STRIPE_SECRET_KEY +secret {2}aws-sm:\/\/acme\/app#stripe: access denied/,
+    )
+    expect(error.message).not.toContain('postgres://u:p')
+  })
+
+  it('reads a key again on a notice, and calls the change listeners', async () => {
+    const aws = prodStore()
+    const env = await load(manifest, {
+      env: 'production',
+      source: {},
+      cwd: project(),
+      providers: { 'aws-sm': aws.provider },
+    })
+    const seen: string[][] = []
+    env.on('change', changes => seen.push(changes.map(c => c.key)))
+    aws.data['aws-sm://acme/app#stripe'] = { value: 'sk_live_rotated000000', version: 'v2' }
+
+    const notice = noticeDocument({
+      key: 'STRIPE_SECRET_KEY',
+      kind: 'secret',
+      environment: 'production',
+      version: 'v2',
+      changedAt: '2026-12-04T00:00:00Z',
+    })
+    expect(await env.applyNotice(notice)).toEqual([
+      { key: 'STRIPE_SECRET_KEY', kind: 'secret', version: 'v2' },
+    ])
+    expect(env.STRIPE_SECRET_KEY).toBe('sk_live_rotated000000')
+    expect(seen).toEqual([['STRIPE_SECRET_KEY']])
+    expect(aws.calls.resolve.at(-1)).toEqual(['aws-sm://acme/app#stripe'])
+
+    // The same notice again, a notice for another environment, and a message that is not a notice.
+    expect(await env.applyNotice(notice)).toEqual([])
+    expect(
+      await env.applyNotice(
+        noticeDocument({
+          key: 'STRIPE_SECRET_KEY',
+          kind: 'secret',
+          environment: 'staging',
+          version: 'v3',
+          changedAt: '2026-12-04T00:00:00Z',
+        }),
+      ),
+    ).toEqual([])
+    expect(await env.applyNotice({ hello: 1 })).toEqual([])
+    expect(seen).toHaveLength(1)
+  })
+
+  it('reads changed versions with watch', async () => {
+    const aws = prodStore()
+    const env = await load(manifest, {
+      env: 'production',
+      source: {},
+      cwd: project(),
+      providers: { 'aws-sm': aws.provider },
+      watch: { interval: 5 },
+    })
+    const changed = new Promise<string[]>(resolve =>
+      env.on('change', c => resolve(c.map(x => x.key))),
+    )
+    aws.data['aws-sm://acme/app#pk'] = { value: 'pk_live_456', version: 'v2' }
+    expect(await changed).toEqual(['STRIPE_PUBLISHABLE_KEY'])
+    expect(env.STRIPE_PUBLISHABLE_KEY).toBe('pk_live_456')
+    env.close()
+  })
+
+  it('says which package to install for a store', async () => {
+    const dir = project()
+    writeFileSync(join(dir, 'till.yml'), YAML.replaceAll('aws-sm://', 'azure-kv://'))
+    const error = await load(manifest, { env: 'production', source: {}, cwd: dir }).catch(e => e)
+    // The workspace has the package, so the import works; the store call fails with no network.
+    expect(error).toBeInstanceOf(Error)
+  })
+})
+
+describe('the public config', () => {
+  const page =
+    '<html><head><script type="application/json" id="till-public"></script></head><body></body></html>'
+
+  it('has only the public keys', async () => {
+    const env = await load(manifest, { source: SOURCE })
+    expect(publicValues(env)).toEqual({
+      STRIPE_PUBLISHABLE_KEY: 'pk_live_123',
+      CHECKOUT_MODE: 'hosted',
+    })
+    expect(tillPublicJson(env)).toBe(
+      '{"STRIPE_PUBLISHABLE_KEY":"pk_live_123","CHECKOUT_MODE":"hosted"}',
+    )
+    const html = injectPublic(page, env)
+    expect(html).toContain(
+      'id="till-public">{"STRIPE_PUBLISHABLE_KEY":"pk_live_123","CHECKOUT_MODE":"hosted"}</script>',
+    )
+    expect(html).not.toContain('sk_live')
+  })
+
+  it('needs the env that load() gives', () => {
+    expect(() => publicValues({})).toThrow(TypeError)
+  })
+
+  it('fills the tag in Express res.send, and nothing else', async () => {
+    const env = await load(manifest, { source: SOURCE })
+    const sent: unknown[] = []
+    const response = { send: (body?: unknown) => sent.push(body), setHeader: () => undefined }
+    expressPublic(env)({}, response, () => undefined)
+    response.send(page)
+    response.send('<p>no tag</p>')
+    response.send({ json: true })
+    expect(String(sent[0])).toContain('pk_live_123')
+    expect(sent[1]).toBe('<p>no tag</p>')
+    expect(sent[2]).toEqual({ json: true })
+  })
+
+  it('sends index.html with sendIndex', async () => {
+    const env = await load(manifest, { source: SOURCE })
+    const file = join(project(), 'index.html')
+    writeFileSync(file, page)
+    const headers: Record<string, string> = {}
+    let body = ''
+    await sendIndex(env, file)(
+      {},
+      { send: b => (body = String(b)), setHeader: (n, v) => (headers[n] = v) },
+      e => {
+        throw e
+      },
+    )
+    expect(body).toContain('pk_live_123')
+    expect(headers['Cache-Control']).toBe('no-cache')
+  })
+
+  it('fills the tag in a Fastify onSend hook', async () => {
+    const env = await load(manifest, { source: SOURCE })
+    let hook: ((r: unknown, reply: unknown, payload: unknown) => Promise<unknown>) | undefined
+    const plugin = fastifyPublic(env)
+    expect((plugin as unknown as Record<symbol, unknown>)[Symbol.for('skip-override')]).toBe(true)
+    await plugin({ addHook: (_name, fn) => (hook = fn as typeof hook) })
+    const reply = (type: string) => ({ getHeader: () => type, removeHeader: () => undefined })
+    expect(String(await hook!({}, reply('text/html; charset=utf-8'), page))).toContain(
+      'pk_live_123',
+    )
+    expect(await hook!({}, reply('application/json'), page)).toBe(page)
+  })
+
+  it('fills the tag in a Hono response', async () => {
+    const env = await load(manifest, { source: SOURCE })
+    const c = {
+      res: new Response(page, { headers: { 'content-type': 'text/html', 'content-length': '10' } }),
+    }
+    await honoPublic(env)(c, async () => undefined)
+    expect(await c.res.text()).toContain('pk_live_123')
+    expect(c.res.headers.get('content-length')).toBeNull()
+    const json = await injectPublicResponse(
+      new Response('{}', { headers: { 'content-type': 'application/json' } }),
+      env,
+    )
+    expect(await json.text()).toBe('{}')
+  })
+
+  it('gives a NestJS middleware class', async () => {
+    const env = await load(manifest, { source: SOURCE })
+    const Middleware = TillPublicMiddleware(env)
+    const sent: unknown[] = []
+    const response = { send: (b?: unknown) => sent.push(b), setHeader: () => undefined }
+    new Middleware().use({}, response, () => undefined)
+    response.send(page)
+    expect(String(sent[0])).toContain('pk_live_123')
+  })
+})

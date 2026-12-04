@@ -1,0 +1,2 @@
+# The release puts the standalone binary of the platform here, before `gem build`.
+/libexec/

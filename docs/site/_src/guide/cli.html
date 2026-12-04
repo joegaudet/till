@@ -1,0 +1,171 @@
+<!--
+title: CLI reference
+nav: CLI reference
+description: Each command of the till CLI: init, run, check, status, get, gen, scan, sync, doctor and watch, with their options and exit codes.
+-->
+<p class="eyebrow">Reference</p>
+<h1>CLI reference</h1>
+<p class="lead">
+  <code>till</code> is the CLI. It is the npm package <code>@till-ts/cli</code>, and one binary
+  for each platform that the gem and the wheel carry.
+</p>
+
+<h2 id="summary">The commands</h2>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Command</th><th scope="col">What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="#init"><code>till init</code></a></td><td>Writes <code>till.yml</code> from the names in a <code>.env</code> file.</td></tr>
+<tr><td><a href="#run"><code>till run</code></a></td><td>Reads the values and starts a command with them.</td></tr>
+<tr><td><a href="#check"><code>till check</code></a></td><td>Checks that each key has a value of the correct type.</td></tr>
+<tr><td><a href="#status"><code>till status</code></a></td><td>Shows the state of each key in each environment.</td></tr>
+<tr><td><a href="#get"><code>till get</code></a></td><td>Shows one key.</td></tr>
+<tr><td><a href="#gen"><code>till gen</code></a></td><td>Writes the typed modules for TypeScript, Ruby and Python.</td></tr>
+<tr><td><a href="#scan"><code>till scan</code></a></td><td>Looks for secret values in built files.</td></tr>
+<tr><td><a href="#sync"><code>till sync</code></a></td><td>Pushes values to a platform.</td></tr>
+<tr><td><a href="#doctor"><code>till doctor</code></a></td><td>Checks the sign-in and the access of each store.</td></tr>
+<tr><td><a href="#watch"><code>till watch</code></a></td><td>Watches the versions and publishes live updates.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="common">Common rules</h2>
+<ul>
+  <li>
+    <code>-e ENV</code> or <code>--env ENV</code> selects the environment. Without it, Till uses
+    <code>TILL_ENV</code>, then the first environment with <code>local: true</code>.
+  </li>
+  <li>
+    No command prints a resolved value, except <code>till get --reveal</code>. An error names the
+    key and the reference, never the value.
+  </li>
+  <li>A command exits with 0 when it succeeds, and with 1 when it finds a problem.</li>
+  <li>Till sends no telemetry.</li>
+</ul>
+
+<h2 id="init"><code>till init</code></h2>
+<pre><code>till init [--from .env]</code></pre>
+<p>
+  Writes <code>till.yml</code>. With <code>--from</code>, it reads the names in a
+  <code>.env</code> file and gives each key a kind from its name. It copies no value. Examine
+  each kind before you commit the file.
+</p>
+
+<h2 id="run"><code>till run</code></h2>
+<pre><code>till run [-e ENV] [--redact] [--watch] [--on-change CMD] -- CMD</code></pre>
+<p>
+  Reads the values of the environment, checks their types, and starts <code>CMD</code> with the
+  values and <code>TILL_ENV</code> as env vars. Only the child process gets the values. Till
+  writes no file. If a key is missing or bad, Till does not start the command.
+</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Option</th><th scope="col">Effect</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--redact</code></td><td>Replaces each secret value in the output of the child with <code>***</code>. It is on when <code>CI=true</code>.</td></tr>
+<tr><td><code>--watch</code></td><td>Gets the notices of live updates. On a change, it reads the new value and restarts the child after a random delay of 0 to 30 seconds.</td></tr>
+<tr><td><code>--on-change CMD</code></td><td>With <code>--watch</code>: runs <code>CMD</code> on a change, instead of a restart.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="check"><code>till check</code></h2>
+<pre><code>till check [-e ENV | --all] [--refs-only]</code></pre>
+<p>
+  Reads each value of the environment and checks its type. It exits with 1 when a key is
+  missing, when Till cannot read it, or when its type is bad. The output shows the key, the kind,
+  the store and the reference.
+</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Option</th><th scope="col">Effect</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--all</code></td><td>Checks each environment.</td></tr>
+<tr><td><code>--refs-only</code></td><td>Checks the manifest and the syntax of the references only. It needs no access to a store.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>$ till check -e production
+till 0.1.0 · environment production
+  ✓  DATABASE_URL            secret  aws-sm   acme/production/app#database_url
+  ✓  STRIPE_SECRET_KEY       secret  aws-sm   acme/production/app#stripe_secret_key
+  ✓  STRIPE_PUBLISHABLE_KEY  public  op       Acme/Stripe/publishable_key
+  !  WEB_CONCURRENCY         server  literal
+      type int: the value is not an integer
+  ✓  CHECKOUT_MODE           public  default  hosted
+
+4 of 5 keys pass. 1 problem. No value was printed.
+exit 1</code></pre>
+
+<h2 id="status"><code>till status</code></h2>
+<pre><code>till status</code></pre>
+<p>
+  Shows the state of each key in each environment: the store, the version and the date. It reads
+  the metadata of the stores, never the values.
+</p>
+
+<h2 id="get"><code>till get</code></h2>
+<pre><code>till get KEY [-e ENV] [--reveal]</code></pre>
+<p>
+  Shows the kind, the source and the version of one key. <code>--reveal</code> also shows the
+  value. For a <code>secret</code> key, <code>--reveal</code> works only in an environment with
+  <code>local: true</code>.
+</p>
+
+<h2 id="gen"><code>till gen</code></h2>
+<pre><code>till gen [--check]</code></pre>
+<p>
+  Writes a typed module for each language in the <code>gen</code> section of
+  <code>till.yml</code>. A module has no reference and no value. <code>--check</code> writes
+  nothing, and exits with 1 when a module is not current. See
+  <a href="manifest.html#gen">Generated code</a>.
+</p>
+
+<h2 id="scan"><code>till scan</code></h2>
+<pre><code>till scan [-e ENV] DIR</code></pre>
+<p>
+  Reads the <code>secret</code> values of the environment, then looks for each value of 8
+  characters or more in each file of <code>DIR</code>: as text, URL-encoded and in base64. A find
+  names the key and the file, never the value. It exits with 1 on a find. See
+  <a href="ember.html#guard-scan">Guard 3</a>.
+</p>
+
+<h2 id="sync"><code>till sync</code></h2>
+<pre><code>till sync TARGET [-e ENV] [--plan] [--prune]</code></pre>
+<p>
+  Pushes the values of the environment to a target in <code>till.yml</code>. It compares
+  versions, never values.
+</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Option</th><th scope="col">Effect</th></tr>
+</thead>
+<tbody>
+<tr><td><code>--plan</code></td><td>Shows the changes and writes nothing.</td></tr>
+<tr><td><code>--prune</code></td><td>Also removes the variables that Till wrote before and that <code>till.yml</code> no longer sends.</td></tr>
+</tbody>
+</table>
+</div>
+<p>See <a href="sync.html">Sync</a>.</p>
+
+<h2 id="doctor"><code>till doctor</code></h2>
+<pre><code>till doctor</code></pre>
+<p>
+  Checks the sign-in and the access of each store that <code>till.yml</code> uses. It warns when
+  production uses a long-lived token, for example a 1Password service account token.
+</p>
+
+<h2 id="watch"><code>till watch</code></h2>
+<pre><code>till watch [-e ENV]</code></pre>
+<p>
+  The watcher of live updates. It checks the version of each key at the interval of the
+  <code>live</code> section, and at once on a store event. It publishes the public values and the
+  notices. Run one watcher for each environment. See <a href="live-updates.html">Live updates</a>.
+</p>

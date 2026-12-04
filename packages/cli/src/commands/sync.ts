@@ -1,0 +1,140 @@
+// `till sync TARGET [-e ENV] [--plan] [--prune]`: write the values of the manifest to a deploy
+// target (Vercel, Netlify, Heroku, Render, Fly, GitHub Actions, Cloudflare). It compares
+// versions, never values, and prints no value.
+import { resolveEnvironment } from '@till-ts/core/manifest'
+
+import type { Chosen, Deps } from '../context.js'
+import {
+  UsageError,
+  chooseEnv,
+  loadManifest,
+  parseArgs,
+  plural,
+  readToken,
+  style,
+  table,
+} from '../context.js'
+import { planIsEmpty, planSync } from '../sync/plan.js'
+import type { DesiredValue } from '../sync/targets.js'
+import { adapterFor } from '../sync/targets.js'
+
+/** The libsodium sealed box that GitHub needs for a secret. */
+export async function seal(value: string, publicKey: string): Promise<string> {
+  const { default: sodium } = await import('libsodium-wrappers')
+  await sodium.ready
+  const box = sodium.crypto_box_seal(
+    sodium.from_string(value),
+    sodium.from_base64(publicKey, sodium.base64_variants.ORIGINAL),
+  )
+  return sodium.to_base64(box, sodium.base64_variants.ORIGINAL)
+}
+
+export async function syncTarget(
+  deps: Deps,
+  chosen: Chosen,
+  targetName: string,
+  options: { plan: boolean; prune: boolean },
+): Promise<boolean> {
+  const target = chosen.manifest.targets.find(t => t.name === targetName)
+  if (!target) throw new UsageError(`${targetName} is not a target of the manifest`, 1)
+  const where = target.environments[chosen.environment.name]
+  if (!where) throw new UsageError(`${targetName} has no mapping for ${chosen.environment.name}`, 1)
+  const s = style(deps.stdout, deps.env)
+  const out = (line: string) => deps.stdout.write(`${line}\n`)
+
+  const keys = chosen.manifest.keys.filter(k => target.kinds.includes(k.kind)).map(k => k.name)
+  const result = await resolveEnvironment(
+    chosen.manifest,
+    chosen.environment,
+    deps.providers,
+    chosen.context,
+    { keys },
+  )
+  out(
+    `till sync ${target.name} · ${chosen.environment.name} → ${where}${options.plan ? ' · plan only' : ''}`,
+  )
+  if (!result.ok) {
+    for (const r of result.keys.filter(k => k.status !== 'ok' && k.status !== 'none'))
+      out(`  ${s.bad} ${r.key.name}  ${r.error?.message ?? r.invalid ?? 'no value'}`)
+    out('Nothing was written: fix the keys, then sync again.')
+    return false
+  }
+  const desired: DesiredValue[] = result.keys
+    .filter(r => r.raw !== undefined)
+    .map(r => ({ key: r.key.name, kind: r.key.kind, value: r.raw!, version: r.version ?? '' }))
+
+  const token = await readToken(deps, chosen, target.token, `target ${target.name}`)
+  const adapter = adapterFor({ target, where, token, fetch: deps.fetch, seal })
+  const plan = await planSync(chosen.environment.name, desired, await adapter.read(), {
+    readsRecord: adapter.readsRecord,
+    prune: options.prune,
+  })
+
+  const rows = [
+    ...plan.add.map(d => ['+', d.key, d.kind, 'new']),
+    ...plan.change.map(d => ['~', d.key, d.kind, d.from === '?' ? 'write' : 'version changed']),
+    ...plan.remove.map(key => ['-', key, '', 'not in the manifest']),
+    ...plan.same.map(d => ['=', d.key, d.kind, '']),
+  ]
+  for (const line of table(rows, '  ')) out(line)
+  if (plan.note) out(`  ${s.warn} ${plan.note}`)
+  const writes = plan.add.length + plan.change.length
+  if (planIsEmpty(plan)) {
+    out(`${s.ok} ${target.name} is in sync. Nothing to write.`)
+    return true
+  }
+  const counts = [
+    `${writes} to write`,
+    ...(plan.remove.length ? [`${plan.remove.length} to remove`] : []),
+    `${plan.same.length} the same`,
+  ].join(', ')
+  if (options.plan) {
+    out(`${counts}. Plan only: nothing was written.`)
+    return true
+  }
+  await adapter.apply([...plan.add, ...plan.change], plan.remove, plan.record, plan.marker)
+  const record = adapter.readsRecord ? ' and the TILL_SYNC record' : ''
+  out(
+    `${s.ok} wrote ${plural(writes, 'key')}${record}${plan.remove.length ? `, removed ${plan.remove.length}` : ''}. No value was printed.`,
+  )
+  out(AFTER[target.type])
+  return true
+}
+
+/** What the platform does with the new values. Till starts no deploy. */
+const AFTER: Record<string, string> = {
+  vercel: 'Vercel reads new values at the next deploy.',
+  netlify: 'Netlify reads new values at the next deploy.',
+  heroku: 'Heroku restarts the dynos of the app with the new values.',
+  render: 'Render reads new values at the next deploy.',
+  fly: 'Fly makes a new release of the app with the new values.',
+  github: 'The next workflow run reads the new values.',
+  cloudflare: 'The Worker reads the new values at its next request.',
+}
+
+export async function sync(argv: string[], deps: Deps): Promise<number> {
+  const args = parseArgs(argv, {
+    flags: ['plan', 'prune'],
+    values: ['env', 'manifest'],
+    aliases: { e: 'env', f: 'manifest' },
+  })
+  const name = args.positionals[0]
+  const loaded = loadManifest(deps, args.values.get('manifest'))
+  if (!name) {
+    const names = loaded.manifest.targets.map(t => t.name)
+    throw new UsageError(
+      `till sync needs a target: ${names.length ? names.join(', ') : 'the manifest has no targets'}`,
+    )
+  }
+  const target = loaded.manifest.targets.find(t => t.name === name)
+  if (!target) throw new UsageError(`${name} is not a target of the manifest`, 1)
+  const envs = args.values.has('env') ? [args.values.get('env')!] : Object.keys(target.environments)
+  let ok = true
+  for (const env of envs)
+    ok =
+      (await syncTarget(deps, chooseEnv(deps, loaded, env), name, {
+        plan: args.flags.has('plan'),
+        prune: args.flags.has('prune'),
+      })) && ok
+  return ok ? 0 : 1
+}

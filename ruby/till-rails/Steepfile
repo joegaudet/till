@@ -1,0 +1,9 @@
+# frozen_string_literal: true
+
+# Steep checks the files that do not use the Rails DSL. The Railtie is Rails DSL code: the specs
+# boot a Rails app to test it.
+target :lib do
+  signature "sig", "../till/sig"
+  check "lib/till/rails/boot.rb", "lib/till/rails/helper.rb"
+  library "json", "strscan"
+end

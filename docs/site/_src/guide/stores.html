@@ -1,0 +1,178 @@
+<!--
+title: Stores
+nav: Stores
+description: The six stores that Till reads: the reference form of each, the identity that Till uses, the access that it needs, and how Till reads them in batches.
+-->
+<p class="eyebrow">Start</p>
+<h1>Stores</h1>
+<p class="lead">
+  A store holds the values. Till reads them with the identity of the person or of the host. Till
+  writes nothing to a store.
+</p>
+<ul class="jump">
+  <li><a href="#read">How Till reads</a></li>
+  <li><a href="#op">1Password</a></li>
+  <li><a href="#aws-sm">AWS Secrets Manager</a></li>
+  <li><a href="#aws-ssm">AWS SSM Parameter Store</a></li>
+  <li><a href="#vault">Vault and OpenBao</a></li>
+  <li><a href="#gcp">GCP Secret Manager</a></li>
+  <li><a href="#azure">Azure Key Vault</a></li>
+  <li><a href="#identity">Identities for machines</a></li>
+</ul>
+
+<h2 id="read">How Till reads</h2>
+<!--@references-->
+<ul>
+  <li>
+    Till puts the references in groups, one group for each store. It reads each group in one
+    batch where the store permits it: one <code>BatchGetSecretValue</code> call for Secrets
+    Manager, one <code>GetParameters</code> call for SSM, one <code>op item get</code> for each
+    1Password item, and one read for each Vault path.
+  </li>
+  <li>Many <code>#json-key</code> references to one AWS secret are one read.</li>
+  <li>Till reads the stores at the same time, with a time limit of 10 seconds.</li>
+  <li>
+    A store error has a code: <code>not_found</code>, <code>access_denied</code>,
+    <code>unauthenticated</code>, <code>locked</code>, <code>unavailable</code> or
+    <code>invalid</code>. The message names the key and the reference. It never shows a value.
+  </li>
+  <li>
+    Each store has a provider with two read operations: <code>resolve</code> gives the value and
+    the version, and <code>describe</code> gives the version only. A provider cannot write.
+  </li>
+  <li>Each provider is an optional package. Install only the stores that the app uses.</li>
+</ul>
+<p><code>till doctor</code> checks the sign-in and the access of each store that <code>till.yml</code> uses.</p>
+
+<h2 id="op">1Password</h2>
+<div class="overflow-auto">
+<table>
+<tbody>
+<tr><th scope="row">Package</th><td><code>@till-ts/1password</code></td></tr>
+<tr><th scope="row">Form</th><td><code>op://&lt;vault&gt;/&lt;item&gt;/[&lt;section&gt;/]&lt;field&gt;</code>: three or four parts. A part can contain spaces.</td></tr>
+<tr><th scope="row">People</th><td>The 1Password app, through the 1Password CLI, <code>op</code>. When the app is locked, it asks the person to unlock it. Till sees no password.</td></tr>
+<tr><th scope="row">Machines</th><td>A 1Password service account token. The <code>op</code> CLI reads it from <code>OP_SERVICE_ACCOUNT_TOKEN</code>.</td></tr>
+<tr><th scope="row">Settings</th><td><code>op.account</code> in an environment selects the 1Password account.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>STRIPE_SECRET_KEY:
+  kind: secret
+  development: op://Acme Dev/Stripe/secret_key</code></pre>
+<p>
+  A service account token in production is a long-lived secret, and <code>till doctor</code>
+  warns about it. 1Password also gives no version without the item, so a live-update watcher
+  must read each <code>op://</code> item. For production secrets, use a cloud store.
+</p>
+
+<h2 id="aws-sm">AWS Secrets Manager</h2>
+<div class="overflow-auto">
+<table>
+<tbody>
+<tr><th scope="row">Package</th><td><code>@till-ts/aws</code></td></tr>
+<tr><th scope="row">Form</th><td><code>aws-sm://&lt;secret-id&gt;[#&lt;json-key&gt;][@&lt;stage&gt;]</code></td></tr>
+<tr><th scope="row">People</th><td>The AWS default credential chain, for example an AWS profile or an SSO session.</td></tr>
+<tr><th scope="row">Machines</th><td>The IAM role of the task, the function or the instance. GitHub OIDC in CI.</td></tr>
+<tr><th scope="row">Access</th><td><code>secretsmanager:GetSecretValue</code>, <code>secretsmanager:BatchGetSecretValue</code> and <code>kms:Decrypt</code>, on the secrets of one environment only, for example <code>acme/production/*</code>.</td></tr>
+<tr><th scope="row">Settings</th><td><code>aws.region</code> and <code>aws.profile</code> in an environment.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>DATABASE_URL:
+  kind: secret
+  type: url
+  production: aws-sm://acme/production/app#database_url</code></pre>
+<ul>
+  <li>
+    <code>#json-key</code> reads one top-level field of a secret that holds a JSON object.
+  </li>
+  <li><code>@stage</code> reads a staging label, for example <code>@AWSPREVIOUS</code>.</li>
+  <li>
+    Secrets Manager charges for each secret each month. Put the keys of one environment into one
+    JSON secret, and use <code>#json-key</code>.
+  </li>
+</ul>
+
+<h2 id="aws-ssm">AWS SSM Parameter Store</h2>
+<div class="overflow-auto">
+<table>
+<tbody>
+<tr><th scope="row">Package</th><td><code>@till-ts/aws</code></td></tr>
+<tr><th scope="row">Form</th><td><code>aws-ssm:///&lt;parameter-name&gt;</code> for a name that starts with <code>/</code>, or <code>aws-ssm://&lt;parameter-name&gt;</code></td></tr>
+<tr><th scope="row">Identity</th><td>The same as for Secrets Manager.</td></tr>
+<tr><th scope="row">Access</th><td><code>ssm:GetParameters</code>, and <code>kms:Decrypt</code> for a SecureString.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>SENTRY_DSN:
+  kind: public
+  type: url
+  production: aws-ssm:///acme/production/sentry_dsn</code></pre>
+<p>
+  Till decrypts a SecureString. Standard parameters have no charge, so a team with no store can
+  start with SSM.
+</p>
+
+<h2 id="vault">HashiCorp Vault and OpenBao</h2>
+<div class="overflow-auto">
+<table>
+<tbody>
+<tr><th scope="row">Package</th><td><code>@till-ts/vault</code></td></tr>
+<tr><th scope="row">Form</th><td><code>vault://&lt;mount&gt;/&lt;path&gt;#&lt;key&gt;</code>, for the KV secrets engine, version 2.</td></tr>
+<tr><th scope="row">People</th><td>The address in <code>VAULT_ADDR</code> and a token in <code>VAULT_TOKEN</code>.</td></tr>
+<tr><th scope="row">Machines</th><td>JWT or OIDC auth, AWS IAM auth or Kubernetes auth.</td></tr>
+<tr><th scope="row">Settings</th><td><code>vault.address</code> and <code>vault.namespace</code> in an environment.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>STRIPE_SECRET_KEY:
+  kind: secret
+  production: vault://secret/acme/production#stripe_secret_key</code></pre>
+<p>Till reads each Vault path one time, also when many keys point to it.</p>
+
+<h2 id="gcp">GCP Secret Manager</h2>
+<div class="overflow-auto">
+<table>
+<tbody>
+<tr><th scope="row">Package</th><td><code>@till-ts/gcp</code></td></tr>
+<tr><th scope="row">Form</th><td><code>gcp-sm://&lt;project&gt;/&lt;secret&gt;[@&lt;version&gt;]</code>. The version is <code>latest</code> (the default) or a number.</td></tr>
+<tr><th scope="row">People</th><td>Application Default Credentials, from <code>gcloud auth application-default login</code>.</td></tr>
+<tr><th scope="row">Machines</th><td>Workload identity.</td></tr>
+<tr><th scope="row">Access</th><td>Read access to the versions of the secrets, for example the Secret Manager Secret Accessor role.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>STRIPE_SECRET_KEY:
+  kind: secret
+  production: gcp-sm://acme-prod/stripe-secret-key</code></pre>
+
+<h2 id="azure">Azure Key Vault</h2>
+<div class="overflow-auto">
+<table>
+<tbody>
+<tr><th scope="row">Package</th><td><code>@till-ts/azure</code></td></tr>
+<tr><th scope="row">Form</th><td><code>azure-kv://&lt;vault-name&gt;/&lt;secret&gt;[@&lt;version&gt;]</code>. The vault name has 3 to 24 letters, digits and <code>-</code>.</td></tr>
+<tr><th scope="row">People</th><td><code>DefaultAzureCredential</code>, for example after <code>az login</code>.</td></tr>
+<tr><th scope="row">Machines</th><td>A managed identity.</td></tr>
+<tr><th scope="row">Access</th><td>Read access to the secrets, for example the Key Vault Secrets User role.</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code>STRIPE_SECRET_KEY:
+  kind: secret
+  production: azure-kv://acme-prod/stripe-secret-key</code></pre>
+<p>With no version, Till reads the current version.</p>
+
+<h2 id="identity">Identities for machines</h2>
+<p>A host needs an identity before it can read a store. Do these steps for each host:</p>
+<ol>
+  <li>
+    Use a keyless identity: an IAM role, GitHub OIDC, workload identity or a managed identity.
+  </li>
+  <li>Give the identity read access to the keys of its environment only.</li>
+  <li>Run <code>till doctor</code>. It warns when production uses a long-lived token.</li>
+</ol>
+<p>
+  If a host must start during an outage of a store, sync its values to the platform. See
+  <a href="sync.html">Sync</a>.
+</p>
