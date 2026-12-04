@@ -1,0 +1,15 @@
+dist/
+pnpm-lock.yaml
+.changeset/*.md
+coverage/
+.claude/
+ruby/
+python/
+spec/vectors/
+docs/adr/
+docs/one-pagers/
+docs/index.html
+docs/tree.json
+# The shared Ember Workbench footer: copies of the kit, written by scripts/workbench-footer/footer.mjs.
+scripts/workbench-footer/
+docs/site/

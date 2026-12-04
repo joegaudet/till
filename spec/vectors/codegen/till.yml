@@ -1,0 +1,63 @@
+# The manifest of the codegen vectors. `till gen` must write the three files in expected/.
+version: 1
+
+environments:
+  development: { local: true }
+  production:
+    aws: { region: us-east-1 }
+
+keys:
+  DATABASE_URL:
+    kind: secret
+    type: url
+    description: The primary PostgreSQL database.
+    development: postgres://localhost/acme_dev
+    production: aws-sm://acme/production/app#database_url
+
+  STRIPE_SECRET_KEY:
+    kind: secret
+    development: op://Acme Dev/Stripe/secret_key
+    production: aws-sm://acme/production/app#stripe_secret_key
+
+  STRIPE_PUBLISHABLE_KEY:
+    kind: public
+    development: op://Acme Dev/Stripe/publishable_key
+    production: op://Acme/Stripe/publishable_key
+
+  CHECKOUT_MODE:
+    kind: public
+    type: enum
+    values: [hosted, embedded]
+    default: hosted
+
+  WEB_CONCURRENCY:
+    kind: server
+    type: int
+    default: 2
+    production: 8
+
+  SAMPLE_RATE:
+    kind: public
+    type: number
+    default: 0.25
+
+  MAINTENANCE:
+    kind: server
+    type: bool
+    default: false
+
+  FEATURE_LIMITS:
+    kind: server
+    type: json
+    default: '{"uploads":10}'
+
+  SENTRY_DSN:
+    kind: public
+    type: url
+    optional: true
+    production: aws-ssm:///acme/production/sentry_dsn
+
+gen:
+  ts: expected/till.gen.ts
+  ruby: expected/till.rb
+  python: expected/till_gen.py
