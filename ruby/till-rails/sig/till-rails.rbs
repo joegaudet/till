@@ -1,0 +1,31 @@
+# The part of Rails that the checked files call.
+module ActiveSupport
+  class SafeBuffer < String
+  end
+end
+
+class String
+  def html_safe: () -> ActiveSupport::SafeBuffer
+end
+
+module Till
+  module Rails
+    # Rails.logger: a Logger, or the ActiveSupport::BroadcastLogger of Rails 7.1 and later.
+    interface _Logger
+      def info: (String message) -> untyped
+      def warn: (String message) -> untyped
+    end
+
+    module Boot
+      DEFAULT_PATH: String
+
+      def self?.load_manifest: (_ToS root, ?String path) -> String?
+      def self?.check: (logger: _Logger, environment: String?, ?env: Till::_Env, ?path: String) -> Report?
+      def self?.skip?: (Till::_Env env) -> bool
+    end
+
+    module Helper
+      def till_public_config_tag: () -> ActiveSupport::SafeBuffer
+    end
+  end
+end

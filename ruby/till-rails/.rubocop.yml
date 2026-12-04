@@ -1,0 +1,46 @@
+plugins:
+  - rubocop-rspec
+
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: enable
+  SuggestExtensions: false
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+# The same limits as the Benchdog gems.
+Metrics/AbcSize:
+  Max: 35
+Metrics/MethodLength:
+  Max: 16
+Metrics/CyclomaticComplexity:
+  Max: 10
+Metrics/PerceivedComplexity:
+  Max: 10
+Metrics/ModuleLength:
+  Max: 150
+Metrics/ClassLength:
+  Max: 150
+Metrics/ParameterLists:
+  Max: 6
+
+# A boot spec checks the output and the exit status of one boot in one example.
+RSpec/MultipleExpectations:
+  Max: 6
+RSpec/ExampleLength:
+  Max: 25
+
+# spec/support/boot.rb is the script of a child process. Its output is the result.
+RSpec/Output:
+  Exclude:
+    - spec/support/boot.rb
+
+# Bundler.require loads the gem by its name.
+Naming/FileName:
+  Exclude:
+    - lib/till-rails.rb
+
+# Steep does not know the anonymous `**` of Ruby 3.2.
+Style/ArgumentsForwarding:
+  UseAnonymousForwarding: false

@@ -1,0 +1,189 @@
+# Typed access to the env vars of a Till manifest.
+module Till
+  VERSION: String
+  SPEC_VERSION: String
+
+  type type_name = :string | :int | :number | :bool | :url | :json | :enum
+  type kind_name = :secret | :server | :public
+  # ENV, or a Hash of env var names to strings.
+  interface _Env
+    def []: (String name) -> String?
+  end
+
+  self.@keys: Array[Key]
+  self.@env: Env
+
+  def self.keys: () -> Array[Key]
+  def self.env: () -> Env
+  def self.define: () { (Definition) [self: Definition] -> void } -> Array[Key]
+  def self.reset!: () -> nil
+  def self.environment: () -> String?
+  def self.coerce: (Symbol type, String raw, ?values: Array[String]?) -> untyped
+  def self.report: (?env: _Env, ?environment: String?) -> Report
+  def self.check!: (?env: _Env, ?environment: String?) -> Report
+  def self.public_config: (?env: _Env) -> Hash[String, untyped]
+  def self.public_config_json: (?Hash[String, untyped] values) -> String
+  def self.public_config_tag: (?Hash[String, untyped] values) -> String
+
+  class Error < StandardError
+  end
+
+  class DefinitionError < Error
+  end
+
+  class CoercionError < Error
+  end
+
+  class ConfigError < Error
+    attr_reader report: Report
+    def initialize: (Report report) -> void
+  end
+
+  class MissingKeys < ConfigError
+  end
+
+  class InvalidKeys < ConfigError
+  end
+
+  class Definition
+    attr_reader keys: Array[Key]
+    def initialize: () -> void
+    def key: (Symbol | String name, ?Symbol | String type, kind: Symbol | String, **untyped options) -> Key
+  end
+
+  class Key
+    KINDS: Array[Symbol]
+    NAME: Regexp
+    NONE: Object
+
+    attr_reader name: Symbol
+    attr_reader type: Symbol
+    attr_reader kind: Symbol
+    attr_reader values: Array[String]?
+    attr_reader default: untyped
+    attr_reader description: String?
+    attr_reader env_name: String
+    @optional: bool
+
+    def initialize: (name: Symbol | String, type: Symbol | String, kind: Symbol | String, ?values: Array[String]?,
+                     ?default: untyped, ?optional: boolish, ?description: String?) -> void
+    def default?: () -> bool
+    def optional?: () -> bool
+    def coerce: (String raw) -> untyped
+    def lookup: (_Env env) -> Lookup
+
+    def self.json_data?: (untyped value) -> bool
+    def self.frozen_copy: (untyped value) -> untyped
+
+    private
+
+    def fail!: (String text) -> bot
+    def check_name: (untyped name) -> Symbol
+    def check: (untyped value, Array[Symbol] allowed, String field) -> Symbol
+    def check_values: (untyped values) -> Array[String]?
+    def enum_values?: (untyped values) -> bool
+    def check_default: (untyped default) -> untyped
+    def default_valid?: (untyped default) -> bool
+    def coerces_to_itself?: (String text) -> bool
+  end
+
+  class Lookup
+    type status = :set | :default | :none | :missing | :invalid
+
+    attr_reader key: Key
+    attr_reader status: status
+    attr_reader value: untyped
+    attr_reader error: String?
+
+    def initialize: (Key key, status status, ?untyped value, ?String? error) -> void
+    def value?: () -> bool
+  end
+
+  class Report
+    class Invalid
+      attr_reader key: Key
+      attr_reader error: String
+      def initialize: (Key key, String error) -> void
+    end
+
+    attr_reader environment: String?
+    attr_reader values: Hash[String, untyped]
+    attr_reader missing: Array[Key]
+    attr_reader invalid: Array[Invalid]
+    attr_reader present: Integer
+
+    def self.build: (Array[Key] keys, _Env env, String? environment) -> Report
+    def initialize: (environment: String?, values: Hash[String, untyped], missing: Array[Key], invalid: Array[Invalid],
+                     present: Integer) -> void
+    def ok?: () -> bool
+    def summary: () -> String
+    def message: () -> String
+    def to_s: () -> String
+    def error: () -> ConfigError?
+    def to_h: () -> { environment: String?, present: Integer, missing: Array[String],
+                      invalid: Array[{ key: String, error: String }] }
+
+    private
+
+    def count: (Integer number) -> String
+    def headline: () -> String
+    def rows: () -> Array[String]
+  end
+
+  class Env
+    @keys: Hash[Symbol, Key]
+
+    def self.read: (Key key) -> untyped
+    def initialize: (Array[Key] keys) -> void
+    def []: (Symbol | String name) -> untyped
+    def to_s: () -> String
+  end
+
+  module Coercion
+    TYPES: Array[Symbol]
+    MAX_SAFE_INTEGER: Integer
+    MESSAGES: Hash[Symbol, String]
+    NOT_SPACE: Regexp
+    INT: Regexp
+    NUMBER: Regexp
+    URL: Regexp
+    TRUE_WORDS: Array[String]
+    FALSE_WORDS: Array[String]
+    JSON_STRING: Regexp
+
+    def self?.coerce: (Symbol type, String raw, ?values: Array[String]?) -> untyped
+    def self?.message: (Symbol type, Array[String]? values) -> String
+    def self?.trim: (String text) -> String
+    def self?.strict_json?: (String text) -> bool
+    def self?.parse: (Symbol type, String text, Array[String]? values) -> untyped
+    def self?.int: (String text) -> Integer
+    def self?.number: (String text) -> Float
+    def self?.bool: (String text) -> bool
+    def self?.url: (String text) -> String
+    def self?.json: (String text) -> untyped
+    def self?.enum: (String text, Array[String]? values) -> String
+    def self?.utf8: (String raw) -> String
+  end
+
+  module BrowserConfig
+    UNSAFE: Regexp
+    TAG_START: String
+    TAG_END: String
+
+    def self?.json: (Hash[String, untyped] values) -> String
+    def self?.tag: (Hash[String, untyped] values) -> String
+    def self?.dump: (untyped value) -> String
+    def self?.number: (Float float) -> String
+    def self?.digits_of: (Float float) -> [String, Integer]
+    def self?.place: (String digits, Integer point) -> String
+  end
+
+  module Binary
+    ROOT: String
+    INSTALL: String
+
+    def self?.path: () -> String
+    def self?.run: (Array[String] argv, ?path: String, ?err: IO | StringIO) -> Integer
+    def self?.missing_message: () -> String
+  end
+end
