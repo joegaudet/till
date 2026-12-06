@@ -1,0 +1,52 @@
+[project]
+name = "till-core"
+version = "0.1.0"
+description = "Typed env values from the Till manifest: TillEnv, the type coercion and the browser config."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Joe Gaudet", email = "joe@joegaudet.com" }]
+requires-python = ">=3.11"
+dependencies = []
+classifiers = ["Typing :: Typed"]
+
+[project.urls]
+Homepage = "https://joegaudet.com/till/"
+Repository = "https://github.com/joegaudet/till"
+Source = "https://github.com/joegaudet/till/tree/main/python/till-core"
+Issues = "https://github.com/joegaudet/till/issues"
+
+[project.scripts]
+till = "till._cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/till"]
+# The release puts the standalone binary in src/till/_bin/. Git ignores it, so name it here, or
+# the wheel leaves it out.
+artifacts = ["src/till/_bin/**"]
+
+[dependency-groups]
+dev = ["mypy>=1.15", "pytest>=8.3", "ruff>=0.11"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = ["src", "tests"]
+# The tests import the module that `till gen` writes for the codegen vectors, so mypy checks that
+# file in strict mode too.
+mypy_path = "$MYPY_CONFIG_FILE_DIR/../../spec/vectors/codegen/expected"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

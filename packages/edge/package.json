@@ -1,0 +1,51 @@
+{
+  "name": "@till-ts/edge",
+  "version": "0.1.0",
+  "description": "Till for edge runtimes: typed access to the bindings of Cloudflare Workers, Vercel Edge and Deno Deploy, and the public config through HTMLRewriter.",
+  "keywords": [
+    "till",
+    "cloudflare-workers",
+    "vercel-edge",
+    "deno",
+    "edge",
+    "secrets",
+    "env"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joegaudet/till.git",
+    "directory": "packages/edge"
+  },
+  "homepage": "https://joegaudet.com/till/",
+  "bugs": "https://github.com/joegaudet/till/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@till-ts/core": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "slug": null,
+  "name": "Till",
+  "logo": "logo.svg",
+  "links": [
+    ["Guide", "guide/"],
+    ["GitHub", "https://github.com/joegaudet/till"],
+    ["Contributing", "https://github.com/joegaudet/till/blob/main/CONTRIBUTING.md"]
+  ],
+  "targets": []
+}

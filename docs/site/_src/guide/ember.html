@@ -1,0 +1,190 @@
+<!--
+title: Ember
+nav: Ember
+description: Give an Ember app its public config with @till-ts/vite and @till-ts/ember: the till service, bake and inject modes, and the three guards that keep secrets out of the browser.
+-->
+<p class="eyebrow">Hosts</p>
+<h1>Ember</h1>
+<p class="lead">
+  <code>@till-ts/vite</code> and <code>@till-ts/ember</code> give the Ember app its public config,
+  with types. Three guards keep secrets out of the browser.
+</p>
+<ul class="jump">
+  <li><a href="#why">Why</a></li>
+  <li><a href="#install">Install</a></li>
+  <li><a href="#read">Read a key</a></li>
+  <li><a href="#modes">Bake or inject</a></li>
+  <li><a href="#guards">The three guards</a></li>
+  <li><a href="#live">Live updates</a></li>
+  <li><a href="#tests">Tests</a></li>
+</ul>
+
+<h2 id="why">Why</h2>
+<p>
+  Ember CLI writes <code>config/environment.js</code> into a <code>&lt;meta&gt;</code> tag of
+  <code>index.html</code>, so each value in it is public. A secret in that file is in each browser
+  that opens the app. Put no Till value in <code>config/environment.js</code>: the scan also
+  checks the meta tag.
+</p>
+
+<h2 id="install">Install</h2>
+<pre><code>pnpm add @till-ts/ember
+pnpm add -D @till-ts/vite @till-ts/cli</code></pre>
+<p>
+  <code>@till-ts/ember</code> is a v2 addon. Ember 6 or later is necessary. A Vite app gets the
+  three guards. A classic Ember CLI app gets the <code>till</code> service and guard 1, and runs
+  <code>till scan</code> after <code>ember build</code>.
+</p>
+<p class="file">vite.config.mjs</p>
+<pre><code>import { till } from '@till-ts/vite'
+
+export default defineConfig({
+  plugins: [ember(), till({ mode: 'bake' })],
+})</code></pre>
+<p>
+  The plugin gives the virtual module <code>virtual:till/public</code>. Only public keys exist in
+  this module: in its types and in its data.
+</p>
+
+<h2 id="read">Read a key</h2>
+<p>The app defines the <code>till</code> service with the module that <code>till gen</code> writes:</p>
+<p class="file">app/services/till.ts</p>
+<pre><code>import config from 'virtual:till/public'
+import { tillService } from '@till-ts/ember'
+import { manifest } from '../till.gen'
+
+export default class TillService extends tillService(manifest, config) {}</code></pre>
+<p>
+  With no <code>config</code> argument, the service reads the <code>till-public</code> tag of the
+  page. A classic Ember CLI app uses this form, because it has no virtual module.
+</p>
+<p class="file">app/components/checkout-form.gts</p>
+<pre><code>export default class CheckoutForm extends Component {
+  @service declare till: TillService;
+
+  get stripeKey() {
+    return this.till.public.STRIPE_PUBLISHABLE_KEY; // string
+  }
+
+  get embedded() {
+    return this.till.public.CHECKOUT_MODE === CheckoutMode.Embedded;
+  }
+}</code></pre>
+<p>
+  <code>this.till.public</code> has the type <code>TillPublic</code>: the public keys of
+  <code>till.yml</code>, with their types. An <code>enum</code> key is a Real Enums instance.
+</p>
+
+<h2 id="modes">Bake or inject</h2>
+<p>Each app chooses one mode.</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Mode</th><th scope="col">The values go in</th><th scope="col">Builds</th><th scope="col">Use it for</th></tr>
+</thead>
+<tbody>
+<tr><td><code>bake</code></td><td>At build time, into the JS bundle.</td><td>One for each environment.</td><td>Static hosts.</td></tr>
+<tr><td><code>inject</code></td><td>At serve time, into <code>index.html</code>.</td><td>One for all environments.</td><td>An app that a server sends.</td></tr>
+</tbody>
+</table>
+</div>
+<p>In bake mode, run the build under <code>till run</code>, so the plugin gets the values.</p>
+<pre><code>till run -e production -- vite build</code></pre>
+<p>
+  In inject mode, the built <code>index.html</code> has an empty
+  <code>&lt;script type="application/json" id="till-public"&gt;</code>. The server fills it from
+  its own env when it sends the page:
+</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Server</th><th scope="col">Fill the tag with</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="rails.html#inject">Rails</a></td><td><code>&lt;%= till_public_config_tag %&gt;</code></td></tr>
+<tr><td><a href="django.html#inject">Django</a></td><td><code>{% till_public_config %}</code></td></tr>
+<tr><td><a href="node.html#inject">Node</a></td><td><code>injectPublic()</code></td></tr>
+<tr><td><a href="edge.html#inject">Cloudflare Workers</a></td><td><code>HTMLRewriter</code></td></tr>
+</tbody>
+</table>
+</div>
+<p class="file">The served index.html</p>
+<pre><code>&lt;script type="application/json" id="till-public"&gt;{"STRIPE_PUBLISHABLE_KEY":"pk_live_51Hx…","CHECKOUT_MODE":"hosted"}&lt;/script&gt;</code></pre>
+<p>
+  The JSON escapes <code>&lt;</code>, <code>&gt;</code> and <code>&amp;</code>, so a value cannot
+  close the tag. A key with no value is not in the object.
+</p>
+
+<h2 id="guards">The three guards</h2>
+<p>Each guard stops a secret on a different path into the bundle.</p>
+
+<h3 id="guard-type">Guard 1: the type</h3>
+<p>
+  <code>TillPublic</code> has no <code>secret</code> key and no <code>server</code> key. So
+  <code>ember-tsc</code> fails on a read of one.
+</p>
+<pre><code>app/components/checkout-form.gts:5:24 - error TS2339:
+  Property 'STRIPE_SECRET_KEY' does not exist on type 'TillPublic'.</code></pre>
+
+<h3 id="guard-plugin">Guard 2: the Vite plugin</h3>
+<p>
+  The plugin fails the build on <code>import.meta.env.X</code> or <code>process.env.X</code> when
+  <code>X</code> is not a public key.
+</p>
+<pre><code>$ till run -e production -- vite build
+[till] app/components/checkout-form.gts:3:23
+  import.meta.env.STRIPE_SECRET_KEY is kind "secret".
+  Browser code can read only public keys.
+✗ Build failed</code></pre>
+
+<h3 id="guard-scan">Guard 3: the scan</h3>
+<p>
+  After the build, <code>till scan</code> looks for each <code>secret</code> value of 8
+  characters or more in each file of the output. It looks for the value as text, URL-encoded and
+  in base64. A shorter value gives false finds, so Till does not look for it and tells you so. A
+  find names the key and the file, never the value.
+</p>
+<pre><code>$ till run -e production -- vite build
+✓ 412 modules transformed.
+[till] scan of dist/: 1 secret value found
+  STRIPE_SECRET_KEY (secret) in dist/assets/app-4f2c1a.js
+✗ Build failed. Remove the value from browser code.
+  If an older build shipped it, rotate the key.</code></pre>
+<p>The Vite plugin runs the scan. A classic Ember CLI app runs it after the build.</p>
+<pre><code>till run -e production -- ember build
+till scan -e production dist/</code></pre>
+
+<h3 id="not-covered">What the guards do not cover</h3>
+<p>
+  The guards check the code and the build output. They do not see a secret that the server puts
+  in an API response, or in a page that the server renders. Keep secrets out of those paths in
+  the server code.
+</p>
+
+<h2 id="live">Live updates</h2>
+<p>
+  With live updates, <code>this.till.public</code> changes with no reload. The watcher publishes a
+  <code>till-config</code> document through Dovetail, and the <code>till</code> service reads it
+  from the store feed. A value that does not have the generated type stays out, and the client
+  logs a warning. So ship the code first, then the new value, for example a new
+  <code>enum</code> value. See <a href="live-updates.html">Live updates</a>.
+</p>
+
+<h2 id="tests">Tests</h2>
+<p>
+  <code>@till-ts/ember/test-support</code> has two helpers that set the public values of a test.
+  They take the owner of the test, so they work with Harnessed and with ember-qunit.
+</p>
+<p class="file">tests/integration/components/checkout-form-test.gts</p>
+<pre><code>import { setTillPublic, setupTill } from '@till-ts/ember/test-support'
+
+module('CheckoutForm', function (hooks) {
+  setupRenderingTest(hooks)
+  setupTill(hooks, { STRIPE_PUBLISHABLE_KEY: 'pk_test_1', CHECKOUT_MODE: 'hosted' })
+
+  test('the embedded form', async function () {
+    setTillPublic(this.owner, { CHECKOUT_MODE: 'embedded' })
+    // ...
+  })
+})</code></pre>
+<p>A value with the wrong type stays out, as in a live update, and the service logs a warning.</p>

@@ -1,0 +1,64 @@
+{
+  "$comment": "Section 10 of SPEC.md. Each case is the public values (in order) and the exact JSON and HTML that inject writes.",
+  "cases": [
+    {
+      "name": "empty",
+      "values": {},
+      "json": "{}",
+      "html": "<script type=\"application/json\" id=\"till-public\">{}</script>"
+    },
+    {
+      "name": "typed values in manifest order",
+      "values": {
+        "STRIPE_PUBLISHABLE_KEY": "pk_test_123",
+        "CHECKOUT_MODE": "hosted",
+        "MAX_UPLOADS": 5,
+        "BETA": true,
+        "RATIO": 0.5,
+        "FLAGS": {
+          "a": [
+            1,
+            null
+          ]
+        }
+      },
+      "json": "{\"STRIPE_PUBLISHABLE_KEY\":\"pk_test_123\",\"CHECKOUT_MODE\":\"hosted\",\"MAX_UPLOADS\":5,\"BETA\":true,\"RATIO\":0.5,\"FLAGS\":{\"a\":[1,null]}}",
+      "html": "<script type=\"application/json\" id=\"till-public\">{\"STRIPE_PUBLISHABLE_KEY\":\"pk_test_123\",\"CHECKOUT_MODE\":\"hosted\",\"MAX_UPLOADS\":5,\"BETA\":true,\"RATIO\":0.5,\"FLAGS\":{\"a\":[1,null]}}</script>"
+    },
+    {
+      "name": "a script end tag cannot close the element",
+      "values": {
+        "MOTD": "</script><script>alert(1)</script>"
+      },
+      "json": "{\"MOTD\":\"\\u003c/script\\u003e\\u003cscript\\u003ealert(1)\\u003c/script\\u003e\"}",
+      "html": "<script type=\"application/json\" id=\"till-public\">{\"MOTD\":\"\\u003c/script\\u003e\\u003cscript\\u003ealert(1)\\u003c/script\\u003e\"}</script>"
+    },
+    {
+      "name": "ampersand and line separators",
+      "values": {
+        "TEXT": "a & b   c   d"
+      },
+      "json": "{\"TEXT\":\"a \\u0026 b \\u2028 c \\u2029 d\"}",
+      "html": "<script type=\"application/json\" id=\"till-public\">{\"TEXT\":\"a \\u0026 b \\u2028 c \\u2029 d\"}</script>"
+    },
+    {
+      "name": "unicode stays as text",
+      "values": {
+        "GREETING": "Grüße, 世界"
+      },
+      "json": "{\"GREETING\":\"Grüße, 世界\"}",
+      "html": "<script type=\"application/json\" id=\"till-public\">{\"GREETING\":\"Grüße, 世界\"}</script>"
+    },
+    {
+      "name": "numbers are written as JavaScript writes them",
+      "values": {
+        "RATIO": 2.0,
+        "BIG": 1e+21,
+        "SMALL": 1e-07,
+        "HALF": 0.5
+      },
+      "json": "{\"RATIO\":2,\"BIG\":1e+21,\"SMALL\":1e-7,\"HALF\":0.5}",
+      "html": "<script type=\"application/json\" id=\"till-public\">{\"RATIO\":2,\"BIG\":1e+21,\"SMALL\":1e-7,\"HALF\":0.5}</script>"
+    }
+  ]
+}

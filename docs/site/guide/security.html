@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Security model · Till guide</title>
+    <meta name="description" content="What Till does with a value: no value at rest, no value on disk or in output, redaction in CI, no telemetry, the browser guards, live updates with no secrets, and the paths that Till does not cover." />
+    <link rel="canonical" href="https://joegaudet.com/till/guide/security.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Till" />
+    <meta property="og:title" content="Security model · Till guide" />
+    <meta property="og:description" content="What Till does with a value: no value at rest, no value on disk or in output, redaction in CI, no telemetry, the browser guards, live updates with no secrets, and the paths that Till does not cover." />
+    <meta property="og:url" content="https://joegaudet.com/till/guide/security.html" />
+    <meta property="og:image" content="https://joegaudet.com/till/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Till: one manifest for each secret and setting." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../workbench-footer.css" />
+    <script src="../site.js" defer></script>
+  </head>
+  <body class="guide">
+    <a class="skip" href="#main">Skip to the content</a>
+    <nav class="site-nav" aria-label="Site">
+      <div class="container">
+        <ul>
+          <li class="brand">
+            <a href="../" class="brand-link"
+              ><img src="../logo.svg" alt="" width="28" height="28" /><strong>Till</strong></a
+            >
+          </li>
+        </ul>
+        <ul>
+          <li><a href="../guide/" aria-current="page">Guide</a></li>
+          <li class="wide-only"><a href="../#stores-title">Stores</a></li>
+          <li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="container guide-shell">
+      <aside class="guide-side">
+<p class="preview"><strong>Preview:</strong> Till is not released yet.</p>
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="./">Get started</a></li>
+<li><a href="manifest.html">The manifest</a></li>
+<li><a href="stores.html">Stores</a></li>
+</ul></li>
+<li><p>Hosts</p><ul>
+<li><a href="rails.html">Rails</a></li>
+<li><a href="django.html">Django</a></li>
+<li><a href="node.html">Node and Next.js</a></li>
+<li><a href="edge.html">Edge runtimes</a></li>
+<li><a href="ember.html">Ember</a></li>
+</ul></li>
+<li><p>Operate</p><ul>
+<li><a href="sync.html">Sync</a></li>
+<li><a href="live-updates.html">Live updates</a></li>
+</ul></li>
+<li><p>Reference</p><ul>
+<li><a href="cli.html">CLI reference</a></li>
+<li><a href="security.html" aria-current="page">Security model</a></li>
+</ul></li>
+</ul>
+</nav>
+      </aside>
+      <main id="main" class="doc">
+<p class="eyebrow">Reference</p>
+<h1>Security model</h1>
+<p class="lead">
+  Till keeps no value. This page tells what Till does with a value when it reads one, where a
+  value can still leak, and what to do about it.
+</p>
+<ul class="jump">
+  <li><a href="#rest">No value at rest</a></li>
+  <li><a href="#output">No value on disk or in output</a></li>
+  <li><a href="#env">Env vars</a></li>
+  <li><a href="#browser">The browser</a></li>
+  <li><a href="#wire">Live updates and sync</a></li>
+  <li><a href="#identity">Identities</a></li>
+  <li><a href="#leak">After a leak</a></li>
+  <li><a href="#planned">Planned</a></li>
+</ul>
+
+<h2 id="rest">No value at rest</h2>
+<p>
+  Till holds no secret value at rest (ADR-0001). <code>till.yml</code> maps each key to a
+  reference in a store. Till reads the value only when a process starts, a check runs, a sync
+  pushes it, or a host takes a live change. It keeps the value in memory only.
+</p>
+<ul>
+  <li>
+    A leak of the repo, a laptop disk or a CI cache shows no value. It shows key names and store
+    paths only.
+  </li>
+  <li>
+    <code>till.yml</code> is not a secret, but it shows the names and the paths of your secrets.
+    Keep it internal.
+  </li>
+  <li>
+    The stores keep the encryption, the access lists, the audit logs and the rotation. Till adds
+    no access list.
+  </li>
+  <li>
+    A literal secret is permitted only in an environment with <code>local: true</code>, for
+    example a database on the computer of a developer.
+  </li>
+</ul>
+
+<h2 id="output">No value on disk or in output</h2>
+<ul>
+  <li><code>till run</code> puts the values in the env of the child only. It writes no file.</li>
+  <li>
+    No command prints a resolved value. The only exception is <code>till get --reveal</code>,
+    and for a <code>secret</code> key it works only in a local environment.
+  </li>
+  <li>
+    An error names the key and the reference, never the value. The messages of the type checks
+    are fixed text, for example <code>the value is not an integer</code>.
+  </li>
+  <li>
+    <code>till run --redact</code> replaces each secret value in the output of the child with
+    <code>***</code>. It is on when <code>CI=true</code>.
+  </li>
+  <li>Till sends no telemetry.</li>
+</ul>
+
+<h2 id="env">Env vars</h2>
+<p>
+  A value in an env var can leak through a crash report, <code>printenv</code> in a CI log, or
+  <code>/proc/&lt;pid&gt;/environ</code>. Do these steps:
+</p>
+<ol>
+  <li>Keep <code>--redact</code> on in CI.</li>
+  <li>In Node, use <code>load()</code> with no <code>till run</code>. It reads the stores and sets no env var.</li>
+  <li>Set the scrub settings of Sentry and of other error services, so that they remove env vars from reports.</li>
+</ol>
+
+<h2 id="browser">The browser</h2>
+<p>
+  Only <code>public</code> keys go to the browser. Three guards stop a secret on its way into the
+  Ember bundle: the <code>TillPublic</code> type, the Vite plugin and <code>till scan</code> of
+  the build output. See <a href="ember.html#guards">the three guards</a>.
+</p>
+<p>
+  The guards do not see a secret in an API response, or in a page that the server renders. A
+  find of the scan tells you to rotate the key, because an older build can have it.
+</p>
+
+<h2 id="wire">Live updates and sync</h2>
+<ul>
+  <li>
+    No <code>secret</code> or <code>server</code> value goes over Dovetail or stays in its
+    persistence (ADR-0002). Servers get a notice with the key and the version, then read the
+    store with their own identity.
+  </li>
+  <li>
+    The watcher needs the version of each key, and the value of the public keys only. On AWS it
+    has no <code>kms:Decrypt</code> for the secret keys.
+  </li>
+  <li>
+    <code>till sync</code> compares version ids, never values. <code>TILL_SYNC</code> holds
+    versions only. The token of each target is a reference too.
+  </li>
+</ul>
+
+<h2 id="identity">Identities</h2>
+<ul>
+  <li>
+    Give each host a keyless identity: an IAM role, GitHub OIDC, workload identity or a managed
+    identity.
+  </li>
+  <li>Give each identity read access to the keys of its environment only.</li>
+  <li>
+    <code>till doctor</code> warns when production uses a long-lived token, for example a
+    1Password service account token.
+  </li>
+</ul>
+
+<h2 id="leak">After a leak</h2>
+<ol>
+  <li>Rotate the value in the store.</li>
+  <li>
+    Restart the hosts that read the store, or run <code>till sync</code> for the platforms. With
+    live updates, the hosts under <code>till run --watch</code> restart by themselves.
+  </li>
+  <li>Remove the leaked copy, for example a <code>.env</code> file or a chat message.</li>
+</ol>
+
+<h2 id="planned">Planned</h2>
+<p>
+  The spec has a threat model (<code>spec/THREAT-MODEL.md</code>), and the CLI tests run each
+  command against fake stores and fail if the output holds a value. These parts are not done yet:
+</p>
+<ul>
+  <li>An outside review of the threat model before 1.0.</li>
+  <li>Signed binaries, and npm provenance for the packages.</li>
+</ul>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="cli.html" rel="prev"><span>Before</span>CLI reference</a>
+</nav>
+      </main>
+    </div>
+    <!-- workbench-footer: written by scripts/build-site.mjs with scripts/workbench-footer/; do not edit -->
+    <!-- prettier-ignore -->
+    <footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../"><img src="../logo.svg" alt="" width="24" height="24">Till</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../">Home</a></li>
+<li><a href="../guide/">Guide</a></li>
+<li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+<li><a href="https://github.com/joegaudet/till/blob/main/CONTRIBUTING.md">Contributing</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> More from Ember Workbench</a>
+<ul class="wb-tools">
+<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://joegaudet.com/skillsaw/"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</footer>
+    <!-- /workbench-footer -->
+  </body>
+</html>

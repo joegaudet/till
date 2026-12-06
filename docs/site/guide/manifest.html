@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The manifest · Till guide</title>
+    <meta name="description" content="The fields of till.yml: environments, keys, kinds, types, references, literals, defaults, generated code and the error codes." />
+    <link rel="canonical" href="https://joegaudet.com/till/guide/manifest.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Till" />
+    <meta property="og:title" content="The manifest · Till guide" />
+    <meta property="og:description" content="The fields of till.yml: environments, keys, kinds, types, references, literals, defaults, generated code and the error codes." />
+    <meta property="og:url" content="https://joegaudet.com/till/guide/manifest.html" />
+    <meta property="og:image" content="https://joegaudet.com/till/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Till: one manifest for each secret and setting." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../workbench-footer.css" />
+    <script src="../site.js" defer></script>
+  </head>
+  <body class="guide">
+    <a class="skip" href="#main">Skip to the content</a>
+    <nav class="site-nav" aria-label="Site">
+      <div class="container">
+        <ul>
+          <li class="brand">
+            <a href="../" class="brand-link"
+              ><img src="../logo.svg" alt="" width="28" height="28" /><strong>Till</strong></a
+            >
+          </li>
+        </ul>
+        <ul>
+          <li><a href="../guide/" aria-current="page">Guide</a></li>
+          <li class="wide-only"><a href="../#stores-title">Stores</a></li>
+          <li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="container guide-shell">
+      <aside class="guide-side">
+<p class="preview"><strong>Preview:</strong> Till is not released yet.</p>
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="./">Get started</a></li>
+<li><a href="manifest.html" aria-current="page">The manifest</a></li>
+<li><a href="stores.html">Stores</a></li>
+</ul></li>
+<li><p>Hosts</p><ul>
+<li><a href="rails.html">Rails</a></li>
+<li><a href="django.html">Django</a></li>
+<li><a href="node.html">Node and Next.js</a></li>
+<li><a href="edge.html">Edge runtimes</a></li>
+<li><a href="ember.html">Ember</a></li>
+</ul></li>
+<li><p>Operate</p><ul>
+<li><a href="sync.html">Sync</a></li>
+<li><a href="live-updates.html">Live updates</a></li>
+</ul></li>
+<li><p>Reference</p><ul>
+<li><a href="cli.html">CLI reference</a></li>
+<li><a href="security.html">Security model</a></li>
+</ul></li>
+</ul>
+</nav>
+      </aside>
+      <main id="main" class="doc">
+<p class="eyebrow">Start</p>
+<h1>The manifest</h1>
+<p class="lead">
+  <code>till.yml</code> is the contract of the app. It is a YAML file in git. It holds the name,
+  the kind and the type of each key, and a reference or a literal for each environment. It holds
+  no secret value outside a local environment.
+</p>
+<ul class="jump">
+  <li><a href="#top">The top level</a></li>
+  <li><a href="#environments">Environments</a></li>
+  <li><a href="#keys">Keys</a></li>
+  <li><a href="#kinds">Kinds</a></li>
+  <li><a href="#types">Types</a></li>
+  <li><a href="#values">References and literals</a></li>
+  <li><a href="#gen">Generated code</a></li>
+  <li><a href="#errors">Errors</a></li>
+</ul>
+
+<h2 id="top">The top level</h2>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Field</th><th scope="col">Required</th><th scope="col">Contents</th></tr>
+</thead>
+<tbody>
+<tr><td><code>version</code></td><td>Yes</td><td>The integer <code>1</code>.</td></tr>
+<tr><td><code>environments</code></td><td>Yes</td><td>The environments of the app.</td></tr>
+<tr><td><code>keys</code></td><td>Yes</td><td>The keys of the app.</td></tr>
+<tr><td><code>targets</code></td><td>No</td><td>The deploy targets of <code>till sync</code>. See <a href="sync.html">Sync</a>.</td></tr>
+<tr><td><code>live</code></td><td>No</td><td>The settings of live updates. See <a href="live-updates.html">Live updates</a>.</td></tr>
+<tr><td><code>gen</code></td><td>No</td><td>The output paths of <code>till gen</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Any other field at the top level is an error.</p>
+
+<h2 id="environments">Environments</h2>
+<pre><code>environments:
+  development: { local: true }
+  staging: {}
+  production:
+    aws: { region: us-east-1 }</code></pre>
+<p>
+  An environment name starts with a lowercase letter. It has only lowercase letters, digits,
+  <code>-</code> and <code>_</code>.
+</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Field</th><th scope="col">Contents</th></tr>
+</thead>
+<tbody>
+<tr><td><code>local</code></td><td><code>true</code> for an environment on the computer of a developer. The default is <code>false</code>. Only a local environment can have a literal secret.</td></tr>
+<tr><td><code>aws</code></td><td><code>region</code> and <code>profile</code> for the AWS stores.</td></tr>
+<tr><td><code>op</code></td><td><code>account</code> for the 1Password CLI.</td></tr>
+<tr><td><code>vault</code></td><td><code>address</code> and <code>namespace</code> for Vault and OpenBao.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A command chooses the environment in this order:</p>
+<ol>
+  <li>the <code>-e</code> or <code>--env</code> option, or the <code>env</code> argument of a function;</li>
+  <li>the env var <code>TILL_ENV</code>;</li>
+  <li>the first environment with <code>local: true</code>, in the order of <code>till.yml</code>.</li>
+</ol>
+
+<h2 id="keys">Keys</h2>
+<pre><code>keys:
+  CHECKOUT_MODE:
+    kind: public
+    type: enum
+    values: [hosted, embedded]
+    default: hosted
+
+  WEB_CONCURRENCY:
+    kind: server
+    type: int
+    default: 2
+    production: 8
+
+  SENTRY_DSN:
+    kind: public
+    type: url
+    optional: true
+    production: aws-ssm:///acme/production/sentry_dsn</code></pre>
+<p>
+  The key name is also the name of its env var. It starts with a capital letter. It has only
+  capital letters, digits and <code>_</code>.
+</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Field</th><th scope="col">Required</th><th scope="col">Contents</th></tr>
+</thead>
+<tbody>
+<tr><td><code>kind</code></td><td>Yes</td><td><code>secret</code>, <code>server</code> or <code>public</code>.</td></tr>
+<tr><td><code>type</code></td><td>No</td><td><code>string</code> (the default), <code>int</code>, <code>number</code>, <code>bool</code>, <code>url</code>, <code>json</code> or <code>enum</code>.</td></tr>
+<tr><td><code>values</code></td><td>For <code>enum</code></td><td>The list of the permitted values. Each value is a different string.</td></tr>
+<tr><td><code>default</code></td><td>No</td><td>A literal for each environment that has no value. It must have the type of the key. A <code>secret</code> key cannot have a default.</td></tr>
+<tr><td><code>optional</code></td><td>No</td><td><code>true</code> if the key can have no value. The default is <code>false</code>.</td></tr>
+<tr><td><code>description</code></td><td>No</td><td>Text for people and for the generated code.</td></tr>
+<tr><td><code>&lt;environment&gt;</code></td><td>No</td><td>The value in that environment: a reference or a literal.</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+  For each environment, Till uses the value of that environment, then the default. A key with
+  neither is missing, and <code>till check</code> fails. An optional key with neither has no
+  value.
+</p>
+
+<h2 id="kinds">Kinds</h2>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Kind</th><th scope="col">Where the value can go</th><th scope="col">Example</th></tr>
+</thead>
+<tbody>
+<tr><td><span class="kind kind-secret">secret</span></td><td>Server processes only. Till never prints it, except <code>till get --reveal</code> in a local environment. <code>till run --redact</code> masks it.</td><td><code>STRIPE_SECRET_KEY</code></td></tr>
+<tr><td><span class="kind kind-server">server</span></td><td>Server processes only. It is not sensitive, so <code>till get --reveal</code> can show it in each environment.</td><td><code>WEB_CONCURRENCY</code></td></tr>
+<tr><td><span class="kind kind-public">public</span></td><td>Server processes and the browser. Only public keys go into the browser config, the <code>TillPublic</code> type and live updates.</td><td><code>STRIPE_PUBLISHABLE_KEY</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="types">Types</h2>
+<p>
+  A value from a store, an env var or a literal is a string. Till changes the string into the
+  type of the key. For each type except <code>string</code> and <code>json</code>, Till first
+  removes the white space at the start and at the end.
+</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Type</th><th scope="col">Accepts</th><th scope="col">Typed value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>string</code></td><td>Any string, also the empty string.</td><td>The string.</td></tr>
+<tr><td><code>int</code></td><td>An integer from −9007199254740991 to 9007199254740991.</td><td>An integer.</td></tr>
+<tr><td><code>number</code></td><td>A finite decimal number, also with an exponent, for example <code>1e-3</code>.</td><td>A float.</td></tr>
+<tr><td><code>bool</code></td><td><code>true</code>, <code>false</code>, <code>1</code>, <code>0</code>, <code>yes</code>, <code>no</code>, <code>on</code>, <code>off</code>, in any letter case.</td><td>A boolean.</td></tr>
+<tr><td><code>url</code></td><td>An absolute URL: a scheme, then more text, with no white space.</td><td>The string.</td></tr>
+<tr><td><code>json</code></td><td>Valid JSON.</td><td>The parsed value.</td></tr>
+<tr><td><code>enum</code></td><td>One of <code>values</code>, with the same letter case.</td><td>The string. In TypeScript, a Real Enums instance.</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+  An error of a type names the key and the type. It never shows the value. For example:
+  <code>WEB_CONCURRENCY: the value is not an integer</code>.
+</p>
+
+<h2 id="values">References and literals</h2>
+<p>
+  A value is a reference if it starts with one of the six schemes. Any other string is a
+  literal. A YAML number or boolean is a literal too: <code>8</code> is the literal
+  <code>"8"</code>.
+</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Scheme</th><th scope="col">Store</th><th scope="col">Form</th></tr>
+</thead>
+<tbody>
+<tr><td><code>op://</code></td><td>1Password</td><td><code>op://&lt;vault&gt;/&lt;item&gt;/[&lt;section&gt;/]&lt;field&gt;</code></td></tr>
+<tr><td><code>aws-sm://</code></td><td>AWS Secrets Manager</td><td><code>aws-sm://&lt;secret-id&gt;[#&lt;json-key&gt;][@&lt;stage&gt;]</code></td></tr>
+<tr><td><code>aws-ssm://</code></td><td>AWS SSM Parameter Store</td><td><code>aws-ssm:///&lt;parameter-name&gt;</code></td></tr>
+<tr><td><code>vault://</code></td><td>HashiCorp Vault and OpenBao (KV version 2)</td><td><code>vault://&lt;mount&gt;/&lt;path&gt;#&lt;key&gt;</code></td></tr>
+<tr><td><code>gcp-sm://</code></td><td>GCP Secret Manager</td><td><code>gcp-sm://&lt;project&gt;/&lt;secret&gt;[@&lt;version&gt;]</code></td></tr>
+<tr><td><code>azure-kv://</code></td><td>Azure Key Vault</td><td><code>azure-kv://&lt;vault-name&gt;/&lt;secret&gt;[@&lt;version&gt;]</code></td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+  <li>
+    For a literal that starts like a reference, add the prefix <code>literal:</code>. For
+    example, <code>literal:op://x/y/z</code> is the literal <code>op://x/y/z</code>.
+  </li>
+  <li>A <code>secret</code> key can have a literal value only in an environment with <code>local: true</code>.</li>
+  <li>
+    <code>till check --refs-only</code> checks the syntax of each reference with no access to a
+    store.
+  </li>
+</ul>
+<p>The <a href="stores.html">Stores</a> page tells the rules and the identity of each store.</p>
+
+<h2 id="gen">Generated code</h2>
+<pre><code>gen:
+  ts: app/till.gen.ts
+  ruby: config/till.rb
+  python: acme/till_gen.py</code></pre>
+<p>
+  <code>till gen</code> writes a typed module for each language in the <code>gen</code> section.
+  Each module has the names, the kinds, the types, the defaults and the descriptions, in the
+  order of <code>till.yml</code>. It has no reference and no value, so you commit it.
+</p>
+<p>
+  <code>till gen --check</code> exits with 1 when a module is older than <code>till.yml</code>.
+  Run it in CI. The host pages show the modules: <a href="rails.html">Rails</a>,
+  <a href="django.html">Django</a> and <a href="node.html">Node</a>.
+</p>
+
+<h2 id="errors">Errors</h2>
+<p>An error of the manifest has a code. <code>till check</code> shows the code and the key.</p>
+<div class="overflow-auto">
+<table>
+<thead>
+<tr><th scope="col">Code</th><th scope="col">Error</th></tr>
+</thead>
+<tbody>
+<tr><td><code>E001</code></td><td><code>version</code> is not <code>1</code>.</td></tr>
+<tr><td><code>E002</code></td><td>An unknown field at the top level.</td></tr>
+<tr><td><code>E003</code></td><td><code>environments</code> or <code>keys</code> is missing, or is not a map.</td></tr>
+<tr><td><code>E010</code></td><td>A bad environment name.</td></tr>
+<tr><td><code>E011</code></td><td>An unknown field in an environment.</td></tr>
+<tr><td><code>E012</code></td><td>No environment.</td></tr>
+<tr><td><code>E020</code></td><td>A bad key name.</td></tr>
+<tr><td><code>E021</code></td><td>A missing or bad <code>kind</code>.</td></tr>
+<tr><td><code>E022</code></td><td>A bad <code>type</code>.</td></tr>
+<tr><td><code>E023</code></td><td>An <code>enum</code> key with no <code>values</code>, or with values that are not different strings.</td></tr>
+<tr><td><code>E024</code></td><td><code>values</code> on a key that is not an <code>enum</code>.</td></tr>
+<tr><td><code>E025</code></td><td>A <code>default</code> that does not have the type of the key.</td></tr>
+<tr><td><code>E026</code></td><td>A literal <code>secret</code> value in an environment that is not local.</td></tr>
+<tr><td><code>E027</code></td><td>An unknown field in a key.</td></tr>
+<tr><td><code>E028</code></td><td>A bad reference.</td></tr>
+<tr><td><code>E029</code></td><td>A key with no value and no default in an environment, that is not optional.</td></tr>
+<tr><td><code>E031</code></td><td>A <code>default</code> on a <code>secret</code> key.</td></tr>
+<tr><td><code>E040</code></td><td>A bad target.</td></tr>
+<tr><td><code>E050</code></td><td>A bad <code>live</code> section.</td></tr>
+<tr><td><code>E060</code></td><td>A bad <code>gen</code> section.</td></tr>
+</tbody>
+</table>
+</div>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="./" rel="prev"><span>Before</span>Get started</a>
+<a class="pager-next" href="stores.html" rel="next"><span>Next</span>Stores</a>
+</nav>
+      </main>
+    </div>
+    <!-- workbench-footer: written by scripts/build-site.mjs with scripts/workbench-footer/; do not edit -->
+    <!-- prettier-ignore -->
+    <footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../"><img src="../logo.svg" alt="" width="24" height="24">Till</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../">Home</a></li>
+<li><a href="../guide/">Guide</a></li>
+<li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+<li><a href="https://github.com/joegaudet/till/blob/main/CONTRIBUTING.md">Contributing</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> More from Ember Workbench</a>
+<ul class="wb-tools">
+<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://joegaudet.com/skillsaw/"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</footer>
+    <!-- /workbench-footer -->
+  </body>
+</html>

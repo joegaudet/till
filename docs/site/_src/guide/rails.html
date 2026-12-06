@@ -1,0 +1,112 @@
+<!--
+title: Rails
+nav: Rails
+description: Use Till in a Rails app: the gems till and till-rails, the generated module, Till.env, the boot check, till_public_config_tag and live updates.
+-->
+<p class="eyebrow">Hosts</p>
+<h1>Rails</h1>
+<p class="lead">
+  The gems <code>till</code> and <code>till-rails</code> give typed access to the keys, check
+  them at boot, and fill the public config of the Ember app.
+</p>
+<ul class="jump">
+  <li><a href="#install">Install</a></li>
+  <li><a href="#gen">The module</a></li>
+  <li><a href="#read">Read a key</a></li>
+  <li><a href="#boot">The boot check</a></li>
+  <li><a href="#start">Start the app</a></li>
+  <li><a href="#inject">Public config for Ember</a></li>
+  <li><a href="#live">Live updates</a></li>
+</ul>
+
+<h2 id="install">Install</h2>
+<pre><code>bundle add till till-rails</code></pre>
+<p>
+  The gem <code>till</code> carries the <code>till</code> binary, so the image of the app needs
+  no Node. The gems read env vars only. They have no store code and no YAML parser: only the CLI
+  reads <code>till.yml</code>.
+</p>
+<p>Requirements: Ruby 3.3 or later, and Rails 7.1 or later.</p>
+
+<h2 id="gen">The module</h2>
+<p>Add the path of the Ruby module to <code>till.yml</code>, then run <code>till gen</code>.</p>
+<pre><code>gen:
+  ruby: config/till.rb</code></pre>
+<p class="file">config/till.rb · written by till gen</p>
+<pre><code># frozen_string_literal: true
+
+# Do not edit. Source: till.yml. Written by `till gen`.
+Till.define do
+  key :database_url, :url, kind: :secret
+  key :stripe_secret_key, :string, kind: :secret
+  key :stripe_publishable_key, :string, kind: :public
+  key :checkout_mode, :enum, kind: :public, values: %w[hosted embedded], default: "hosted"
+  key :web_concurrency, :int, kind: :server, default: 2
+end</code></pre>
+<p>
+  Commit the file. In CI, run <code>till gen --check</code>. It fails when the file is older
+  than <code>till.yml</code>.
+</p>
+
+<h2 id="read">Read a key</h2>
+<pre><code>Stripe.api_key = Till.env.stripe_secret_key   # String
+Till.env.web_concurrency                      # Integer, 2 by default
+Till.env.checkout_mode                        # "hosted" or "embedded"</code></pre>
+<p>
+  The method name is the key name in lowercase. <code>Till.env</code> reads the env var of the
+  key, gives it the type of the key, and uses the default when the env var is not set. An env
+  var that is set to the empty string is set.
+</p>
+
+<h2 id="boot">The boot check</h2>
+<p>
+  A Railtie of <code>till-rails</code> checks each key at boot. If a key is missing, the boot
+  stops with <code>Till::MissingKeys</code>. If a value does not have the type of its key, the
+  boot stops with <code>Till::InvalidKeys</code>. The two errors are subclasses of
+  <code>Till::ConfigError</code>. The error lists each problem at one time, with the key, the
+  kind and the type. It never shows a value.
+</p>
+<pre><code>=&gt; Booting Puma
+Till: 1 key is missing for production (Till::MissingKeys)
+  STRIPE_SECRET_KEY  secret  string
+Run `till check -e production` for the reason.
+Exited with status 1</code></pre>
+<p>
+  A command that needs no env, for example <code>assets:precompile</code> in a Docker build, can
+  skip the check. Set <code>TILL_SKIP_CHECK=1</code> for that command only.
+</p>
+
+<h2 id="start">Start the app</h2>
+<p>When the host can read the stores, put <code>till run --</code> in front of each start command.</p>
+<pre><code>till run -- bin/dev
+till run -e production -- bundle exec puma -C config/puma.rb</code></pre>
+<p>
+  Some platforms cannot read a store, for example Heroku and Render. On them,
+  <code>till sync</code> puts the values in the env of the app. The app then starts with no
+  <code>till run</code>, and the boot check still runs. See <a href="sync.html">Sync</a>.
+</p>
+
+<h2 id="inject">Public config for Ember</h2>
+<p>
+  In inject mode, the server fills the public config of the Ember app when it sends
+  <code>index.html</code>. Put the helper in the view that serves the Ember app.
+</p>
+<pre><code>&lt;%= till_public_config_tag %&gt;</code></pre>
+<p>
+  The helper writes <code>&lt;script type="application/json" id="till-public"&gt;</code> with
+  the public keys only. See <a href="ember.html#modes">Ember</a>.
+</p>
+
+<h2 id="live">Live updates</h2>
+<pre><code>till run --watch -e production -- bundle exec puma -C config/puma.rb</code></pre>
+<p>
+  With <code>--watch</code>, the wrapper gets a notice when a key changes in a store. It reads
+  the new value, then restarts its child after a random delay of 0 to 30 seconds. The delay
+  stops all hosts from a restart at the same time. To start a rolling deploy instead, use
+  <code>--on-change</code>.
+</p>
+<p>
+  A Rails app can also publish the live updates: an endpoint of <code>till-rails</code>
+  broadcasts through <code>dovetail-rails</code>. Set <code>publish: rails</code> in the
+  <code>live</code> section. See <a href="live-updates.html">Live updates</a>.
+</p>

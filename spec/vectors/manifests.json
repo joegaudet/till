@@ -1,0 +1,230 @@
+{
+  "$comment": "Section 13 of SPEC.md. Each case is a till.yml and the sorted, unique error codes that its validation gives.",
+  "cases": [
+    {
+      "name": "a valid manifest",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A:\n    kind: server\n    default: x\n  B:\n    kind: secret\n    development: dev-literal\n    production: op://Acme/B/value\n",
+      "errors": []
+    },
+    {
+      "name": "version must be 1",
+      "yaml": "version: 2\nenvironments:\n  dev: { local: true }\nkeys: {}\n",
+      "errors": [
+        "E001"
+      ]
+    },
+    {
+      "name": "unknown top-level field",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: server, default: x }\nextra: 1\n",
+      "errors": [
+        "E002"
+      ]
+    },
+    {
+      "name": "keys must be a map",
+      "yaml": "version: 1\nenvironments:\n  dev: { local: true }\nkeys: [A]\n",
+      "errors": [
+        "E003"
+      ]
+    },
+    {
+      "name": "environments missing",
+      "yaml": "version: 1\nkeys: {}\n",
+      "errors": [
+        "E003"
+      ]
+    },
+    {
+      "name": "bad environment name",
+      "yaml": "version: 1\nenvironments:\n  Production: {}\nkeys: {}\n",
+      "errors": [
+        "E010"
+      ]
+    },
+    {
+      "name": "unknown environment field",
+      "yaml": "version: 1\nenvironments:\n  production: { region: us-east-1 }\nkeys: {}\n",
+      "errors": [
+        "E011"
+      ]
+    },
+    {
+      "name": "no environment",
+      "yaml": "version: 1\nenvironments: {}\nkeys: {}\n",
+      "errors": [
+        "E012"
+      ]
+    },
+    {
+      "name": "bad key name",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  stripe_key: { kind: server, default: x }\n",
+      "errors": [
+        "E020"
+      ]
+    },
+    {
+      "name": "missing kind",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { default: x }\n",
+      "errors": [
+        "E021"
+      ]
+    },
+    {
+      "name": "bad kind",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: private, default: x }\n",
+      "errors": [
+        "E021"
+      ]
+    },
+    {
+      "name": "bad type",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: server, type: integer, default: 1 }\n",
+      "errors": [
+        "E022"
+      ]
+    },
+    {
+      "name": "enum with no values",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: public, type: enum, default: a }\n",
+      "errors": [
+        "E023"
+      ]
+    },
+    {
+      "name": "enum with duplicate values",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: public, type: enum, values: [a, a], default: a }\n",
+      "errors": [
+        "E023"
+      ]
+    },
+    {
+      "name": "values on a string key",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: public, values: [a], default: a }\n",
+      "errors": [
+        "E024"
+      ]
+    },
+    {
+      "name": "default does not coerce",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: server, type: int, default: two }\n",
+      "errors": [
+        "E025"
+      ]
+    },
+    {
+      "name": "enum default not in values",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: public, type: enum, values: [a, b], default: c }\n",
+      "errors": [
+        "E025"
+      ]
+    },
+    {
+      "name": "literal secret outside a local environment",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A:\n    kind: secret\n    development: dev\n    production: sk_live_123\n",
+      "errors": [
+        "E026"
+      ]
+    },
+    {
+      "name": "literal secret in a local environment is permitted",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A:\n    kind: secret\n    development: sk_test_123\n    production: aws-sm://acme/app#a\n",
+      "errors": []
+    },
+    {
+      "name": "literal server value outside a local environment is permitted",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A:\n    kind: server\n    development: '1'\n    production: '8'\n",
+      "errors": []
+    },
+    {
+      "name": "unknown key field",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: server, default: x, staging: y }\n",
+      "errors": [
+        "E027"
+      ]
+    },
+    {
+      "name": "bad reference",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A:\n    kind: secret\n    development: op://Acme/Stripe\n    production: aws-sm://acme/app#b\n",
+      "errors": [
+        "E028"
+      ]
+    },
+    {
+      "name": "no value and no default in one environment",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A:\n    kind: server\n    development: x\n",
+      "errors": [
+        "E029"
+      ]
+    },
+    {
+      "name": "an optional key can have no value",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A:\n    kind: server\n    optional: true\n    development: x\n",
+      "errors": []
+    },
+    {
+      "name": "default on a secret key",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: secret, default: x }\n",
+      "errors": [
+        "E031"
+      ]
+    },
+    {
+      "name": "a number literal is a string",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A:\n    kind: server\n    type: int\n    development: 1\n    production: 8\n",
+      "errors": []
+    },
+    {
+      "name": "bad target type",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: public, default: x }\ntargets:\n  web:\n    type: heroku-ish\n    token: env:TOKEN\n    environments: { production: production }\n",
+      "errors": [
+        "E040"
+      ]
+    },
+    {
+      "name": "target maps an unknown environment",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: public, default: x }\ntargets:\n  web:\n    type: vercel\n    project: acme\n    token: env:VERCEL_TOKEN\n    environments: { staging: preview }\n",
+      "errors": [
+        "E040"
+      ]
+    },
+    {
+      "name": "a valid vercel target",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: public, default: x }\ntargets:\n  web:\n    type: vercel\n    project: acme\n    token: op://Acme CI/Vercel/token\n    environments: { production: production }\n    kinds: [public]\n",
+      "errors": []
+    },
+    {
+      "name": "bad live publisher",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: public, default: x }\nlive:\n  publish: kafka\n  url: wss://live.example/dovetail\n",
+      "errors": [
+        "E050"
+      ]
+    },
+    {
+      "name": "bad live interval",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: public, default: x }\nlive:\n  publish: dovetail-server\n  url: wss://live.example/dovetail\n  interval: soon\n",
+      "errors": [
+        "E050"
+      ]
+    },
+    {
+      "name": "a valid live section",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: public, default: x }\nlive:\n  publish: supabase\n  url: https://abc.supabase.co\n  token: env:SUPABASE_SERVICE_KEY\n  interval: 30s\n  events: aws-eventbridge\n",
+      "errors": []
+    },
+    {
+      "name": "bad gen section",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  A: { kind: public, default: x }\ngen:\n  java: Env.java\n",
+      "errors": [
+        "E060"
+      ]
+    },
+    {
+      "name": "errors are all reported",
+      "yaml": "version: 1\nenvironments:\n  development: { local: true }\n  production: {}\nkeys:\n  a: { kind: server, default: x }\n  B: { kind: bad }\n",
+      "errors": [
+        "E020",
+        "E021"
+      ]
+    }
+  ]
+}

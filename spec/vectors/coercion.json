@@ -1,0 +1,462 @@
+{
+  "$comment": "Section 6 of SPEC.md. Each case is a type (and the values of an enum), the string from the store or the env var, and the typed value or the fixed error message.",
+  "cases": [
+    {
+      "type": "string",
+      "input": "hello",
+      "value": "hello"
+    },
+    {
+      "type": "string",
+      "input": "",
+      "value": ""
+    },
+    {
+      "type": "string",
+      "input": "  padded  ",
+      "value": "  padded  "
+    },
+    {
+      "type": "string",
+      "input": "8",
+      "value": "8"
+    },
+    {
+      "type": "int",
+      "input": "8",
+      "value": 8
+    },
+    {
+      "type": "int",
+      "input": "-12",
+      "value": -12
+    },
+    {
+      "type": "int",
+      "input": "+3",
+      "value": 3
+    },
+    {
+      "type": "int",
+      "input": " 42\n",
+      "value": 42
+    },
+    {
+      "type": "int",
+      "input": "0",
+      "value": 0
+    },
+    {
+      "type": "int",
+      "input": "007",
+      "value": 7
+    },
+    {
+      "type": "int",
+      "input": "9007199254740991",
+      "value": 9007199254740991
+    },
+    {
+      "type": "int",
+      "input": "-9007199254740991",
+      "value": -9007199254740991
+    },
+    {
+      "type": "int",
+      "input": "",
+      "error": "the value is not an integer"
+    },
+    {
+      "type": "int",
+      "input": "8.0",
+      "error": "the value is not an integer"
+    },
+    {
+      "type": "int",
+      "input": "1e3",
+      "error": "the value is not an integer"
+    },
+    {
+      "type": "int",
+      "input": "abc",
+      "error": "the value is not an integer"
+    },
+    {
+      "type": "int",
+      "input": "9007199254740992",
+      "error": "the value is not an integer"
+    },
+    {
+      "type": "int",
+      "input": "0x10",
+      "error": "the value is not an integer"
+    },
+    {
+      "type": "int",
+      "input": "1 000",
+      "error": "the value is not an integer"
+    },
+    {
+      "type": "int",
+      "input": "-",
+      "error": "the value is not an integer"
+    },
+    {
+      "type": "number",
+      "input": "1.5",
+      "value": 1.5
+    },
+    {
+      "type": "number",
+      "input": "-0.25",
+      "value": -0.25
+    },
+    {
+      "type": "number",
+      "input": "3",
+      "value": 3
+    },
+    {
+      "type": "number",
+      "input": ".5",
+      "value": 0.5
+    },
+    {
+      "type": "number",
+      "input": "2.",
+      "value": 2
+    },
+    {
+      "type": "number",
+      "input": "1e3",
+      "value": 1000
+    },
+    {
+      "type": "number",
+      "input": "6.02E23",
+      "value": 6.02e+23
+    },
+    {
+      "type": "number",
+      "input": " 7.5 ",
+      "value": 7.5
+    },
+    {
+      "type": "number",
+      "input": "-1e-2",
+      "value": -0.01
+    },
+    {
+      "type": "number",
+      "input": "",
+      "error": "the value is not a number"
+    },
+    {
+      "type": "number",
+      "input": "abc",
+      "error": "the value is not a number"
+    },
+    {
+      "type": "number",
+      "input": "1.2.3",
+      "error": "the value is not a number"
+    },
+    {
+      "type": "number",
+      "input": "NaN",
+      "error": "the value is not a number"
+    },
+    {
+      "type": "number",
+      "input": "Infinity",
+      "error": "the value is not a number"
+    },
+    {
+      "type": "number",
+      "input": "1e",
+      "error": "the value is not a number"
+    },
+    {
+      "type": "number",
+      "input": "0x10",
+      "error": "the value is not a number"
+    },
+    {
+      "type": "number",
+      "input": "1e400",
+      "error": "the value is not a number"
+    },
+    {
+      "type": "bool",
+      "input": "true",
+      "value": true
+    },
+    {
+      "type": "bool",
+      "input": "TRUE",
+      "value": true
+    },
+    {
+      "type": "bool",
+      "input": "True",
+      "value": true
+    },
+    {
+      "type": "bool",
+      "input": "1",
+      "value": true
+    },
+    {
+      "type": "bool",
+      "input": "yes",
+      "value": true
+    },
+    {
+      "type": "bool",
+      "input": "on",
+      "value": true
+    },
+    {
+      "type": "bool",
+      "input": "false",
+      "value": false
+    },
+    {
+      "type": "bool",
+      "input": "False",
+      "value": false
+    },
+    {
+      "type": "bool",
+      "input": "0",
+      "value": false
+    },
+    {
+      "type": "bool",
+      "input": "no",
+      "value": false
+    },
+    {
+      "type": "bool",
+      "input": "OFF",
+      "value": false
+    },
+    {
+      "type": "bool",
+      "input": " true\n",
+      "value": true
+    },
+    {
+      "type": "bool",
+      "input": "",
+      "error": "the value is not a boolean (true, false, 1, 0, yes, no, on, off)"
+    },
+    {
+      "type": "bool",
+      "input": "2",
+      "error": "the value is not a boolean (true, false, 1, 0, yes, no, on, off)"
+    },
+    {
+      "type": "bool",
+      "input": "y",
+      "error": "the value is not a boolean (true, false, 1, 0, yes, no, on, off)"
+    },
+    {
+      "type": "bool",
+      "input": "n",
+      "error": "the value is not a boolean (true, false, 1, 0, yes, no, on, off)"
+    },
+    {
+      "type": "bool",
+      "input": "t",
+      "error": "the value is not a boolean (true, false, 1, 0, yes, no, on, off)"
+    },
+    {
+      "type": "bool",
+      "input": "enabled",
+      "error": "the value is not a boolean (true, false, 1, 0, yes, no, on, off)"
+    },
+    {
+      "type": "url",
+      "input": "https://example.com",
+      "value": "https://example.com"
+    },
+    {
+      "type": "url",
+      "input": "postgres://user:pw@db.internal:5432/app",
+      "value": "postgres://user:pw@db.internal:5432/app"
+    },
+    {
+      "type": "url",
+      "input": "redis://localhost:6379/0",
+      "value": "redis://localhost:6379/0"
+    },
+    {
+      "type": "url",
+      "input": "mailto:ops@example.com",
+      "value": "mailto:ops@example.com"
+    },
+    {
+      "type": "url",
+      "input": " https://example.com/a?b=c ",
+      "value": "https://example.com/a?b=c"
+    },
+    {
+      "type": "url",
+      "input": "",
+      "error": "the value is not an absolute URL"
+    },
+    {
+      "type": "url",
+      "input": "example.com",
+      "error": "the value is not an absolute URL"
+    },
+    {
+      "type": "url",
+      "input": "/relative/path",
+      "error": "the value is not an absolute URL"
+    },
+    {
+      "type": "url",
+      "input": "https://exa mple.com",
+      "error": "the value is not an absolute URL"
+    },
+    {
+      "type": "url",
+      "input": "1http://x",
+      "error": "the value is not an absolute URL"
+    },
+    {
+      "type": "url",
+      "input": "https:",
+      "error": "the value is not an absolute URL"
+    },
+    {
+      "type": "json",
+      "input": "{\"a\":1}",
+      "value": {
+        "a": 1
+      }
+    },
+    {
+      "type": "json",
+      "input": "[1,2,3]",
+      "value": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "type": "json",
+      "input": "\"text\"",
+      "value": "text"
+    },
+    {
+      "type": "json",
+      "input": "null",
+      "value": null
+    },
+    {
+      "type": "json",
+      "input": "true",
+      "value": true
+    },
+    {
+      "type": "json",
+      "input": " {\"nested\":{\"b\":[true,null]}} ",
+      "value": {
+        "nested": {
+          "b": [
+            true,
+            null
+          ]
+        }
+      }
+    },
+    {
+      "type": "json",
+      "input": "12.5",
+      "value": 12.5
+    },
+    {
+      "type": "json",
+      "input": "",
+      "error": "the value is not valid JSON"
+    },
+    {
+      "type": "json",
+      "input": "{a:1}",
+      "error": "the value is not valid JSON"
+    },
+    {
+      "type": "json",
+      "input": "{'a':1}",
+      "error": "the value is not valid JSON"
+    },
+    {
+      "type": "json",
+      "input": "[1,2,",
+      "error": "the value is not valid JSON"
+    },
+    {
+      "type": "json",
+      "input": "undefined",
+      "error": "the value is not valid JSON"
+    },
+    {
+      "type": "enum",
+      "values": [
+        "hosted",
+        "embedded"
+      ],
+      "input": "hosted",
+      "value": "hosted"
+    },
+    {
+      "type": "enum",
+      "values": [
+        "hosted",
+        "embedded"
+      ],
+      "input": "embedded",
+      "value": "embedded"
+    },
+    {
+      "type": "enum",
+      "values": [
+        "hosted",
+        "embedded"
+      ],
+      "input": " hosted ",
+      "value": "hosted"
+    },
+    {
+      "type": "enum",
+      "values": [
+        "hosted",
+        "embedded"
+      ],
+      "input": "Hosted",
+      "error": "the value is not one of: hosted, embedded"
+    },
+    {
+      "type": "enum",
+      "values": [
+        "hosted",
+        "embedded"
+      ],
+      "input": "",
+      "error": "the value is not one of: hosted, embedded"
+    },
+    {
+      "type": "enum",
+      "values": [
+        "hosted",
+        "embedded"
+      ],
+      "input": "other",
+      "error": "the value is not one of: hosted, embedded"
+    }
+  ]
+}

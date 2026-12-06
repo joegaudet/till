@@ -1,7 +1,21 @@
 {
-  "title": "Knowledge base",
-  "owner": "skillsaw",
-  "groups": [],
-  "place": {},
-  "published": {}
+  "title": "Till knowledge base",
+  "owner": "Joe Gaudet",
+  "groups": [
+    {
+      "id": "plan",
+      "title": "Plan",
+      "summary": "The plan of Till, and the decisions about where values come from and how they change."
+    }
+  ],
+  "place": {
+    "one-pager/2026-12-03-till": {
+      "group": "plan"
+    }
+  },
+  "published": {},
+  "up": {
+    "title": "Ember Workbench",
+    "url": "https://ember-workbench.dev/knowledge-base/"
+  }
 }

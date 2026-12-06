@@ -1,5 +1,31 @@
 node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+tmp/
+_site/
 .DS_Store
+.idea/
 # Written by `skillsaw build`.
 docs/**/index.inline.html
 docs/adr/_assets/
+
+# The standalone binaries (`pnpm binary`).
+packages/cli/bin-dist/
+
+# Ruby
+ruby/*/.bundle/
+ruby/*/vendor/
+ruby/*/pkg/
+ruby/*/Gemfile.lock
+ruby/till/libexec/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+python/*/dist/
+python/*/uv.lock

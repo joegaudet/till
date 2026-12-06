@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Django · Till guide</title>
+    <meta name="description" content="Use Till in a Django app: till-core and till-django, the generated module, the check in AppConfig.ready(), the till_public_config tag and live updates through a hosted store feed." />
+    <link rel="canonical" href="https://joegaudet.com/till/guide/django.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Till" />
+    <meta property="og:title" content="Django · Till guide" />
+    <meta property="og:description" content="Use Till in a Django app: till-core and till-django, the generated module, the check in AppConfig.ready(), the till_public_config tag and live updates through a hosted store feed." />
+    <meta property="og:url" content="https://joegaudet.com/till/guide/django.html" />
+    <meta property="og:image" content="https://joegaudet.com/till/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Till: one manifest for each secret and setting." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../workbench-footer.css" />
+    <script src="../site.js" defer></script>
+  </head>
+  <body class="guide">
+    <a class="skip" href="#main">Skip to the content</a>
+    <nav class="site-nav" aria-label="Site">
+      <div class="container">
+        <ul>
+          <li class="brand">
+            <a href="../" class="brand-link"
+              ><img src="../logo.svg" alt="" width="28" height="28" /><strong>Till</strong></a
+            >
+          </li>
+        </ul>
+        <ul>
+          <li><a href="../guide/" aria-current="page">Guide</a></li>
+          <li class="wide-only"><a href="../#stores-title">Stores</a></li>
+          <li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="container guide-shell">
+      <aside class="guide-side">
+<p class="preview"><strong>Preview:</strong> Till is not released yet.</p>
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="./">Get started</a></li>
+<li><a href="manifest.html">The manifest</a></li>
+<li><a href="stores.html">Stores</a></li>
+</ul></li>
+<li><p>Hosts</p><ul>
+<li><a href="rails.html">Rails</a></li>
+<li><a href="django.html" aria-current="page">Django</a></li>
+<li><a href="node.html">Node and Next.js</a></li>
+<li><a href="edge.html">Edge runtimes</a></li>
+<li><a href="ember.html">Ember</a></li>
+</ul></li>
+<li><p>Operate</p><ul>
+<li><a href="sync.html">Sync</a></li>
+<li><a href="live-updates.html">Live updates</a></li>
+</ul></li>
+<li><p>Reference</p><ul>
+<li><a href="cli.html">CLI reference</a></li>
+<li><a href="security.html">Security model</a></li>
+</ul></li>
+</ul>
+</nav>
+      </aside>
+      <main id="main" class="doc">
+<p class="eyebrow">Hosts</p>
+<h1>Django</h1>
+<p class="lead">
+  The packages <code>till-core</code> and <code>till-django</code> give typed access to the keys,
+  check them when the app starts, and fill the public config of the Ember app.
+</p>
+<ul class="jump">
+  <li><a href="#install">Install</a></li>
+  <li><a href="#gen">The module</a></li>
+  <li><a href="#read">Read a key</a></li>
+  <li><a href="#boot">The start check</a></li>
+  <li><a href="#start">Start the app</a></li>
+  <li><a href="#inject">Public config for Ember</a></li>
+  <li><a href="#live">Live updates</a></li>
+</ul>
+
+<h2 id="install">Install</h2>
+<pre><code>pip install till-core till-django</code></pre>
+<p>
+  The import name of <code>till-core</code> is <code>till</code>. The name <code>till</code> on
+  PyPI belongs to a different project. The wheel carries the <code>till</code> binary, so the
+  image of the app needs no Node. The packages read env vars only. They have no store code and
+  no YAML parser.
+</p>
+<p>Requirements: Python 3.11 or later, and Django 4.2 LTS or later.</p>
+
+<h2 id="gen">The module</h2>
+<p>Add the path of the Python module to <code>till.yml</code>, then run <code>till gen</code>.</p>
+<pre><code>gen:
+  python: acme/till_gen.py</code></pre>
+<p class="file">acme/till_gen.py · written by till gen</p>
+<pre><code># Do not edit. Source: till.yml. Written by `till gen`.
+from typing import Literal
+
+from till import Public, Secret, Server, TillEnv, Url
+
+
+class Env(TillEnv):
+    database_url: Secret[Url]
+    stripe_secret_key: Secret[str]
+    stripe_publishable_key: Public[str]
+    checkout_mode: Public[Literal["hosted", "embedded"]] = "hosted"
+    web_concurrency: Server[int] = 2
+
+
+env = Env()</code></pre>
+<p>
+  The Python types are <code>str</code>, <code>int</code>, <code>float</code>,
+  <code>bool</code>, <code>Url</code>, <code>Json</code> and <code>Literal[...]</code>. An
+  optional key has the type <code>T | None</code> and the default <code>None</code>. Commit the
+  file, and run <code>till gen --check</code> in CI.
+</p>
+
+<h2 id="read">Read a key</h2>
+<p class="file">acme/settings.py</p>
+<pre><code>from acme.till_gen import env
+
+INSTALLED_APPS = [
+    ...,
+    "till_django",
+]
+
+STRIPE_SECRET_KEY = env.stripe_secret_key
+WEB_CONCURRENCY = env.web_concurrency  # int, 2 by default</code></pre>
+<p>
+  The attribute name is the key name in lowercase. <code>env</code> reads the env var of the
+  key, gives it the type of the key, and uses the default when the env var is not set.
+</p>
+
+<h2 id="boot">The start check</h2>
+<p>
+  <code>till_django</code> checks each key in <code>AppConfig.ready()</code>. If a key is missing
+  or has a bad type, Django stops with <code>ImproperlyConfigured</code>. The error lists each
+  problem at one time, with the key, the kind and the type. It never shows a value.
+</p>
+<pre><code>$ gunicorn acme.wsgi
+django.core.exceptions.ImproperlyConfigured: Till: 1 key is missing for production
+  STRIPE_SECRET_KEY  secret  str
+Run `till check -e production`.</code></pre>
+<p>
+  A command that needs no env, for example <code>collectstatic</code> in a Docker build, can
+  skip the check. Set <code>TILL_SKIP_CHECK=1</code> for that command only.
+</p>
+
+<h2 id="start">Start the app</h2>
+<pre><code>till run -e production -- gunicorn acme.wsgi</code></pre>
+<p>
+  On a platform that cannot read a store, <code>till sync</code> puts the values in the env of
+  the app. The app then starts with no <code>till run</code>, and the check still runs. See
+  <a href="sync.html">Sync</a>.
+</p>
+
+<h2 id="inject">Public config for Ember</h2>
+<p>
+  In inject mode, the server fills the public config of the Ember app when it sends
+  <code>index.html</code>. In the template that serves the Ember app, load the template tags of
+  <code>till_django</code>. Then add the tag.
+</p>
+<pre><code>{% till_public_config %}</code></pre>
+<p>
+  The tag writes <code>&lt;script type="application/json" id="till-public"&gt;</code> with the
+  public keys only. See <a href="ember.html#modes">Ember</a>.
+</p>
+
+<h2 id="live">Live updates</h2>
+<p>
+  Dovetail has no Django server. So a Django app gets live updates through a hosted store feed:
+  Supabase Realtime first, and Neon Realtime when its Dovetail adapter is stable (ADR-0003).
+</p>
+<pre><code>live:
+  publish: supabase
+  url: https://abcdefghijklmnop.supabase.co
+  token: op://Acme CI/Supabase/service_role_key</code></pre>
+<ul>
+  <li>
+    The migration of <code>till_django</code> makes two tables, <code>till_public_config</code>
+    and <code>till_notice</code>, their row-level security and the Realtime publication.
+  </li>
+  <li>
+    The watcher writes the public config and the notices to the two tables. Realtime sends each
+    change to the Ember app and to <code>till run --watch</code>.
+  </li>
+  <li>
+    Any client can read <code>till_public_config</code>. Only the server role can read
+    <code>till_notice</code>. The tables hold public values, key names and versions only.
+  </li>
+  <li>
+    If the database of the app is not on Supabase, the app needs a Supabase project for the two
+    tables only.
+  </li>
+</ul>
+<pre><code>till run --watch -e production -- gunicorn acme.wsgi</code></pre>
+<p>
+  With <code>--watch</code>, the wrapper reads the new value and restarts its child after a
+  random delay of 0 to 30 seconds. See <a href="live-updates.html">Live updates</a>.
+</p>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="rails.html" rel="prev"><span>Before</span>Rails</a>
+<a class="pager-next" href="node.html" rel="next"><span>Next</span>Node and Next.js</a>
+</nav>
+      </main>
+    </div>
+    <!-- workbench-footer: written by scripts/build-site.mjs with scripts/workbench-footer/; do not edit -->
+    <!-- prettier-ignore -->
+    <footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../"><img src="../logo.svg" alt="" width="24" height="24">Till</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../">Home</a></li>
+<li><a href="../guide/">Guide</a></li>
+<li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+<li><a href="https://github.com/joegaudet/till/blob/main/CONTRIBUTING.md">Contributing</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> More from Ember Workbench</a>
+<ul class="wb-tools">
+<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://joegaudet.com/skillsaw/"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</footer>
+    <!-- /workbench-footer -->
+  </body>
+</html>

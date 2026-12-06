@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Edge runtimes · Till guide</title>
+    <meta name="description" content="Use Till on Cloudflare Workers, Vercel Edge and Deno Deploy: tillEnv(manifest, bindings), sync of the values, and the public config in HTMLRewriter." />
+    <link rel="canonical" href="https://joegaudet.com/till/guide/edge.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Till" />
+    <meta property="og:title" content="Edge runtimes · Till guide" />
+    <meta property="og:description" content="Use Till on Cloudflare Workers, Vercel Edge and Deno Deploy: tillEnv(manifest, bindings), sync of the values, and the public config in HTMLRewriter." />
+    <meta property="og:url" content="https://joegaudet.com/till/guide/edge.html" />
+    <meta property="og:image" content="https://joegaudet.com/till/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Till: one manifest for each secret and setting." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" />
+    <link rel="stylesheet" href="../site.css" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../workbench-footer.css" />
+    <script src="../site.js" defer></script>
+  </head>
+  <body class="guide">
+    <a class="skip" href="#main">Skip to the content</a>
+    <nav class="site-nav" aria-label="Site">
+      <div class="container">
+        <ul>
+          <li class="brand">
+            <a href="../" class="brand-link"
+              ><img src="../logo.svg" alt="" width="28" height="28" /><strong>Till</strong></a
+            >
+          </li>
+        </ul>
+        <ul>
+          <li><a href="../guide/" aria-current="page">Guide</a></li>
+          <li class="wide-only"><a href="../#stores-title">Stores</a></li>
+          <li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="container guide-shell">
+      <aside class="guide-side">
+<p class="preview"><strong>Preview:</strong> Till is not released yet.</p>
+<nav class="guide-nav" aria-label="Guide">
+<ul>
+<li><p>Start</p><ul>
+<li><a href="./">Get started</a></li>
+<li><a href="manifest.html">The manifest</a></li>
+<li><a href="stores.html">Stores</a></li>
+</ul></li>
+<li><p>Hosts</p><ul>
+<li><a href="rails.html">Rails</a></li>
+<li><a href="django.html">Django</a></li>
+<li><a href="node.html">Node and Next.js</a></li>
+<li><a href="edge.html" aria-current="page">Edge runtimes</a></li>
+<li><a href="ember.html">Ember</a></li>
+</ul></li>
+<li><p>Operate</p><ul>
+<li><a href="sync.html">Sync</a></li>
+<li><a href="live-updates.html">Live updates</a></li>
+</ul></li>
+<li><p>Reference</p><ul>
+<li><a href="cli.html">CLI reference</a></li>
+<li><a href="security.html">Security model</a></li>
+</ul></li>
+</ul>
+</nav>
+      </aside>
+      <main id="main" class="doc">
+<p class="eyebrow">Hosts</p>
+<h1>Edge runtimes</h1>
+<p class="lead">
+  <code>@till-ts/edge</code> gives typed access to the env of Cloudflare Workers, Vercel Edge and
+  Deno Deploy.
+</p>
+<ul class="jump">
+  <li><a href="#values">How the values get there</a></li>
+  <li><a href="#read">Read a key</a></li>
+  <li><a href="#inject">Public config for Ember</a></li>
+  <li><a href="#live">Live updates</a></li>
+</ul>
+
+<h2 id="values">How the values get there</h2>
+<p>
+  Edge code starts in an isolate, with no <code>till run</code> in front of it. So the platform
+  must hold the values. <code>till sync</code> puts them in the secrets and the env vars of the
+  platform.
+</p>
+<p class="file">till.yml</p>
+<pre><code>targets:
+  cloudflare-api:
+    type: cloudflare
+    account: 0123456789abcdef0123456789abcdef
+    token: op://Acme CI/Cloudflare/deploy_token
+    environments: { production: acme-api }   # the Worker script for each environment</code></pre>
+<pre><code>till sync cloudflare-api -e production --plan
+till sync cloudflare-api -e production</code></pre>
+<p>
+  For Vercel Edge, use a <code>vercel</code> target. Deno Deploy is not a sync target, so set
+  its env vars in the settings of Deno Deploy. See <a href="sync.html">Sync</a>.
+</p>
+
+<h2 id="read">Read a key</h2>
+<p class="file">src/worker.ts</p>
+<pre><code>import { tillEnv } from '@till-ts/edge'
+import { manifest } from './till.gen.ts'
+
+export default {
+  async fetch(request: Request, bindings: Env) {
+    // Typed, and checked one time for each isolate.
+    const env = tillEnv(manifest, bindings)
+    return checkout(request, env.STRIPE_SECRET_KEY)
+  },
+}</code></pre>
+<p>
+  <code>tillEnv(manifest, bindings)</code> reads the bindings of a Worker, or the env of Vercel
+  Edge or Deno Deploy. It uses the module that <code>till gen</code> writes, gives each key its
+  type, and checks the keys one time for each isolate. A missing key stops the request with
+  <code>TillMissingKeysError</code>.
+</p>
+<pre><code>GET /checkout 500
+TillMissingKeysError: 1 key is missing in bindings
+  STRIPE_SECRET_KEY  secret  string
+Run `till sync cloudflare-api -e production`.</code></pre>
+
+<h2 id="inject">Public config for Ember</h2>
+<p>
+  A Worker that serves the <code>index.html</code> of an Ember app can fill the public config at
+  serve time. <code>@till-ts/edge</code> fills the empty
+  <code>&lt;script type="application/json" id="till-public"&gt;</code> with
+  <code>HTMLRewriter</code>, with the public keys only. See <a href="ember.html#modes">Ember</a>.
+</p>
+
+<h2 id="live">Live updates</h2>
+<p>
+  An isolate gets no notice. Add the target to <code>sync_on_change</code> in the
+  <code>live</code> section. When a value changes in a store, the watcher runs
+  <code>till sync</code> for that target.
+</p>
+<pre><code>live:
+  sync_on_change: [cloudflare-api]</code></pre>
+<nav class="pager" aria-label="Guide pages">
+<a class="pager-prev" href="node.html" rel="prev"><span>Before</span>Node and Next.js</a>
+<a class="pager-next" href="ember.html" rel="next"><span>Next</span>Ember</a>
+</nav>
+      </main>
+    </div>
+    <!-- workbench-footer: written by scripts/build-site.mjs with scripts/workbench-footer/; do not edit -->
+    <!-- prettier-ignore -->
+    <footer class="wb-footer">
+<div class="wb-inner">
+<div class="wb-row">
+<p class="wb-brand"><a class="wb-name" href="../"><img src="../logo.svg" alt="" width="24" height="24">Till</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<ul class="wb-links">
+<li><a href="../">Home</a></li>
+<li><a href="../guide/">Guide</a></li>
+<li><a href="https://github.com/joegaudet/till">GitHub</a></li>
+<li><a href="https://github.com/joegaudet/till/blob/main/CONTRIBUTING.md">Contributing</a></li>
+</ul>
+</div>
+<div class="wb-family">
+<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> More from Ember Workbench</a>
+<ul class="wb-tools">
+<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://joegaudet.com/meridian/"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://joegaudet.com/skillsaw/"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
+</footer>
+    <!-- /workbench-footer -->
+  </body>
+</html>

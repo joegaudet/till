@@ -1,0 +1,47 @@
+plugins:
+  - rubocop-rspec
+
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: enable
+  SuggestExtensions: false
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+# The same limits as the Benchdog gems.
+Metrics/AbcSize:
+  Max: 35
+Metrics/MethodLength:
+  Max: 16
+Metrics/CyclomaticComplexity:
+  Max: 10
+Metrics/PerceivedComplexity:
+  Max: 10
+Metrics/ModuleLength:
+  Max: 150
+Metrics/ClassLength:
+  Max: 150
+Metrics/ParameterLists:
+  Max: 6
+
+# A vector case checks several values of one result in one example.
+RSpec/MultipleExpectations:
+  Max: 6
+RSpec/ExampleLength:
+  Max: 25
+# The vector specs describe a file of spec/vectors, not a class.
+RSpec/DescribeClass:
+  Exclude:
+    - spec/till/env_contract_spec.rb
+    - spec/till/define_spec.rb
+    - spec/till/check_spec.rb
+    - spec/till/public_config_spec.rb
+
+# Till.keys is an Array of Till::Key, not the keys of a Hash.
+Style/HashEachMethods:
+  Enabled: false
+
+# Steep does not know the anonymous `**` of Ruby 3.2.
+Style/ArgumentsForwarding:
+  UseAnonymousForwarding: false
