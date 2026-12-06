@@ -1,7 +1,7 @@
 [project]
 name = "till-core"
 version = "0.1.0"
-description = "Typed env values from the Till manifest: TillEnv, the type coercion and the browser config."
+description = "Typed env values from the Till manifest: TillEnv, the type coercion, the browser config and the SQL of the live update tables."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

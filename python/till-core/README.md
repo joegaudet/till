@@ -13,9 +13,11 @@ The package has:
 - The kind markers `Secret`, `Server` and `Public`, and the types `Url` and `Json`.
 - The coercion of the spec (section 6).
 - The browser config of the spec (section 10).
+- The SQL of the live update tables (ADR-0003), in `till.feed`.
 - The `till` command. It runs the Till binary in the wheel.
 
-For Django, use [`till-django`](../till-django/README.md).
+For Django, use [`till-django`](../till-django/README.md). For FastAPI, use
+[`till-fastapi`](../till-fastapi/README.md).
 
 ## Install
 
@@ -150,6 +152,24 @@ public_config_tag(env)  # '<script type="application/json" id="till-public">...<
 - The JSON is the same, byte for byte, as the JSON from the TypeScript CLI.
 
 `public_config_json` and `public_config_tag` also accept a dict of values.
+
+## The live update tables
+
+`till.feed` has the SQL of the two tables of the hosted store feed (ADR-0003):
+`till_public_config` and `till_notice`, their row-level security, and the Supabase Realtime
+publication. It is text only. It has no database code.
+
+```python
+from till.feed import FEED_SQL, FEED_TABLES, REVERSE_SQL, feed_sql
+
+FEED_SQL  # the statements that make the tables, in order
+REVERSE_SQL  # the statements that remove the tables
+FEED_TABLES  # ("till_public_config", "till_notice")
+feed_sql()  # FEED_SQL as one script, for psql or the Supabase SQL editor
+```
+
+The hosts run these statements. The migration of `till-django` and the functions of
+`till-fastapi` run the same statements, so the tables are the same in each host.
 
 ## The `till` command
 
