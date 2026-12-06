@@ -20,7 +20,7 @@
     "ruby:check": "sh scripts/ruby-check.sh",
     "python:check": "sh scripts/python-check.sh",
     "site:build": "node scripts/build-site.mjs",
-    "release": "pnpm build && node scripts/publish.mjs"
+    "release": "pnpm build && node scripts/release-kit/publish.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",

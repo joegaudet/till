@@ -1,0 +1,74 @@
+name: binaries
+
+# The single-file `till` binaries, for hosts with no Node (Rails and Django images), on the GitHub
+# release of each v* tag. release.yml (written by the Ember Workbench release kit) publishes the
+# packages and creates the release. This workflow runs after it, and attaches the binaries and
+# their checksums to that release. It publishes to no registry: only release.yml does that.
+on:
+  workflow_run:
+    workflows: [release]
+    types: [completed]
+  # To attach the binaries again to the release of a tag.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The v* tag of the release
+        required: true
+
+concurrency:
+  group: binaries
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  binaries:
+    # Only after a release run of a v* tag that passed: then the release exists. A release run of
+    # main opens the version PR, and has no release.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       startsWith(github.event.workflow_run.head_branch, 'v'))
+    runs-on: ubuntu-latest
+    permissions:
+      # Uploading to the release.
+      contents: write
+    env:
+      TAG: ${{ github.event.workflow_run.head_branch || inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || format('refs/tags/{0}', inputs.tag) }}
+          fetch-depth: 0
+          # The install and the build must not find a write token in .git/config.
+          persist-credentials: false
+
+      # As the tag job of release.yml: only reviewed code on main goes on a release.
+      - name: Check the tag is this commit, and is on main
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9] ]] || { echo "::error::$TAG is not a v* tag"; exit 1; }
+          [ "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$(git rev-parse HEAD)" ] ||
+            { echo "::error::$TAG is not the commit of this run"; exit 1; }
+          git merge-base --is-ancestor HEAD origin/main || { echo "::error::$TAG is not on main"; exit 1; }
+
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          run_install: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm binary
+
+      - name: Attach the binaries to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd packages/cli/bin-dist
+          sha256sum till-* > SHA256SUMS
+          gh release upload "$TAG" till-* SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"

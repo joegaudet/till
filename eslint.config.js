@@ -17,6 +17,8 @@ export default tseslint.config(
       'spec/**',
       'docs/**',
       '_site/**',
+      // The Ember Workbench release kit: a copy, with a lock. Change the kit, not the copy.
+      'scripts/release-kit/**',
       // Ruby and Python have their own linters (RuboCop, Ruff).
       'ruby/**',
       'python/**',
