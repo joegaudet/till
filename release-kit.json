@@ -13,5 +13,6 @@
   "rubygems": [
     { "dir": "ruby/till", "name": "till" },
     { "dir": "ruby/till-rails", "name": "till-rails" }
-  ]
+  ],
+  "rubygemsOwner": "257293"
 }
