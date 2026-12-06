@@ -127,8 +127,8 @@ and the notices to two tables:
 - `till_public_config`: one row for each environment, with `environment` (the primary key),
   `values` (jsonb), `version` and `updated_at`. All clients can read it.
 - `till_notice`: one row for each change of a key, with `id` (uuid), `environment`, `key`,
-  `kind`, `version` and `changed_at`. Only the `authenticated` role and the service role can
-  read it. The `anon` role cannot.
+  `kind`, `version` and `changed_at`. Only the server role (the service role) can read it. The
+  `anon` and `authenticated` roles cannot read it, so a browser never gets a notice. A browser gets the public values from `till_public_config`.
 
 The tables never hold a `secret` or `server` value. Row-level security is on for both tables.
 No role has a write policy, so only the service role and the owner of the tables can write.
