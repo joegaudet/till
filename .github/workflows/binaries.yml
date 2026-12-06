@@ -1,0 +1,50 @@
+name: binaries
+
+# The single-file `till` binaries, for hosts with no Node (Rails and Django images). They go on
+# the GitHub release of the tag. The gem and the wheel carry them in a later release.
+#
+# release.yml comes from the Ember Workbench release kit, so this job is in its own workflow. It
+# starts when release.yml ends with success on a v* tag. Then the npm packages are published and
+# the GitHub release exists. This workflow publishes nothing to a registry.
+on:
+  workflow_run:
+    workflows: [release]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  binaries:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      startsWith(github.event.workflow_run.head_branch, 'v')
+    runs-on: ubuntu-latest
+    permissions:
+      # Upload to the GitHub release.
+      contents: write
+    env:
+      TAG: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          run_install: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm binary
+      - name: Attach the binaries to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd packages/cli/bin-dist
+          sha256sum till-* > SHA256SUMS
+          gh release upload "$TAG" till-* SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
