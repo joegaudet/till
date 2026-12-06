@@ -1,0 +1,6 @@
+{
+  "repo": "joegaudet/till",
+  "node": "24",
+  "npm": { "packages": "packages/*" },
+  "pages": true
+}

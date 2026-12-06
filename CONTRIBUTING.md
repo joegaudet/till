@@ -68,9 +68,33 @@ Releases use changesets with one fixed version for the `@till-ts/*` packages.
 1. Add a changeset to each PR that changes a package: `pnpm changeset`.
 2. A push to `main` opens or updates the "chore: version packages" PR. Merge it to set the
    versions.
-3. Push a `v*` tag on `main` that matches the versions. The release workflow publishes to npm
-   with trusted publishing (OIDC, with provenance) and attaches the binaries.
+3. Push a `v*` tag on `main` that matches the versions. `release.yml` publishes each version
+   that npm does not have, with provenance, and creates the GitHub release. Then
+   `binaries.yml` attaches the binaries to that release.
 
-Before the first release, each package must name this repository and `release.yml` as a trusted
-publisher on npmjs.com. The version job runs only when the variable `RELEASE_APP_CLIENT_ID` and
-the secret `RELEASE_APP_PRIVATE_KEY` of the release GitHub App are set.
+`release.yml` and `scripts/release-kit/` come from the Ember Workbench release kit. Do not edit
+them. Change `release-kit.json`, then run `node scripts/release-kit/release-kit.mjs`. The test
+`scripts/release-kit.test.mjs` fails when they are not current. `scripts/release-kit/README.md`
+has the details. The binaries job is in `binaries.yml`, because the kit writes all of
+`release.yml`.
+
+npm tries OIDC trusted publishing first. A package with no trust setting uses the optional
+`NPM_TOKEN` secret. Make it from the root of joegaudet.github.io with
+`node ember-workbench/release-kit/token.mjs --repo joegaudet/till --yes`: Till is not in
+`family.json` yet, so give the repo.
+
+None of the packages is on npm yet, and npm sets trust only for a name that exists. So for the
+first release, do one of these:
+
+- Claim each name from your laptop: `node scripts/release-kit/claim.mjs <name> --yes`. It
+  publishes a deprecated 0.0.0 stub with 2FA and sets `joegaudet/till` / `release.yml` as the
+  trusted publisher. The tag release then publishes through OIDC.
+- Or give the repo the `NPM_TOKEN` secret. The tag release then publishes with the token. Set
+  trust after it, with `node scripts/release-kit/trust.mjs --yes`.
+
+The gems and the Python packages are not in `release-kit.json` yet: they carry the binary in a
+later release. Then copy the kit again, and add `rubygems`, `pypi` and `rubygemsOwner` to
+`release-kit.json`.
+
+The version job runs only when the variable `RELEASE_APP_CLIENT_ID` and the secret
+`RELEASE_APP_PRIVATE_KEY` of the release GitHub App are set.

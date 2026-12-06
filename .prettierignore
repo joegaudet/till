@@ -13,3 +13,7 @@ docs/tree.json
 # The shared Ember Workbench footer: copies of the kit, written by scripts/workbench-footer/footer.mjs.
 scripts/workbench-footer/
 docs/site/
+# The Workbench release kit: a copy, locked by scripts/release-kit/lock.json, and the
+# workflow that it writes from release-kit.json (node scripts/release-kit/release-kit.mjs).
+scripts/release-kit/
+.github/workflows/release.yml

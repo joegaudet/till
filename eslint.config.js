@@ -12,6 +12,8 @@ export default tseslint.config(
       'test-apps/**',
       // Fixture projects that the tests build.
       'packages/*/tests/fixtures/**',
+      // The Workbench release kit: a locked copy (scripts/release-kit/lock.json).
+      'scripts/release-kit/**',
       '.claude/**',
       // The expected output of `till gen`: the vectors compare it byte for byte.
       'spec/**',
