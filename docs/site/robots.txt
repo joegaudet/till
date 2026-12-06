@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /till/_src/
 
-Sitemap: https://joegaudet.com/till/sitemap.xml
+Sitemap: https://ember-workbench.dev/till/sitemap.xml

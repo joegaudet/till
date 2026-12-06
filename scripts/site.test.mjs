@@ -57,8 +57,8 @@ test('index.html has a title, a description and the canonical URL', () => {
   const html = read('index.html')
   assert.match(html, /<title>Till<\/title>/)
   assert.match(html, /<meta name="description" content="[^"]{50,}" \/>/)
-  assert.match(html, /<link rel="canonical" href="https:\/\/joegaudet\.com\/till\/" \/>/)
-  assert.match(html, /<meta property="og:url" content="https:\/\/joegaudet\.com\/till\/" \/>/)
+  assert.match(html, /<link rel="canonical" href="https:\/\/ember-workbench\.dev\/till\/" \/>/)
+  assert.match(html, /<meta property="og:url" content="https:\/\/ember-workbench\.dev\/till\/" \/>/)
   assert.match(html, /<meta property="og:title" content="[^"]+" \/>/)
   assert.match(html, /<meta property="og:description" content="[^"]+" \/>/)
 })
@@ -106,7 +106,7 @@ test('each page has the share image, and the image is a 1200 x 630 PNG', () => {
     const html = read(page)
     assert.ok(
       html.includes(
-        '<meta property="og:image" content="https://joegaudet.com/till/og-image.png" />',
+        '<meta property="og:image" content="https://ember-workbench.dev/till/og-image.png" />',
       ),
       page,
     )
@@ -207,7 +207,10 @@ test('each page has the sibling nav and the Ember Workbench footer', () => {
       page,
     )
     for (const sibling of ['benchdog', 'skillsaw', 'harnessed', 'ember-joinery', 'switchyard'])
-      assert.ok(html.includes(`href="https://joegaudet.com/${sibling}/"`), `${page}: ${sibling}`)
+      assert.ok(
+        html.includes(`href="https://ember-workbench.dev/${sibling}/"`),
+        `${page}: ${sibling}`,
+      )
   }
 })
 
@@ -338,9 +341,9 @@ test('every local link and asset resolves inside docs/site', () => {
   }
 })
 
-test('robots.txt and sitemap.xml use the joegaudet.com/till/ URLs', () => {
+test('robots.txt and sitemap.xml use the ember-workbench.dev/till/ URLs', () => {
   const robots = read('robots.txt')
-  assert.match(robots, /^Sitemap: https:\/\/joegaudet\.com\/till\/sitemap\.xml$/m)
+  assert.match(robots, /^Sitemap: https:\/\/ember-workbench\.dev\/till\/sitemap\.xml$/m)
   const sitemap = read('sitemap.xml')
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1])
   assert.deepEqual(locs, [

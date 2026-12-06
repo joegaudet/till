@@ -1,1 +1,1 @@
-"""Till for Django. See https://joegaudet.com/till/."""
+"""Till for Django. See https://ember-workbench.dev/till/."""

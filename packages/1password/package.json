@@ -17,7 +17,7 @@
     "url": "git+https://github.com/joegaudet/till.git",
     "directory": "packages/1password"
   },
-  "homepage": "https://joegaudet.com/till/",
+  "homepage": "https://ember-workbench.dev/till/",
   "bugs": "https://github.com/joegaudet/till/issues",
   "type": "module",
   "types": "./dist/index.d.ts",

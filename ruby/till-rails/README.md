@@ -1,6 +1,6 @@
 # till-rails
 
-[Till](https://joegaudet.com/till/) for Rails 7.1 and later. The gem has:
+[Till](https://ember-workbench.dev/till/) for Rails 7.1 and later. The gem has:
 
 - A Railtie that loads `config/till.rb` before the environment config and the initializers of the
   app. Thus these files can use `Till.env`.

@@ -2,7 +2,7 @@
 
 Till for Vite: the virtual module `virtual:till/public` with the public keys only, bake and inject modes, and two guards: the build fails on a read of a secret through `import.meta.env`, and on a secret value in the output.
 
-Part of [Till](https://joegaudet.com/till/), one manifest for the secrets and the settings of an
+Part of [Till](https://ember-workbench.dev/till/), one manifest for the secrets and the settings of an
 app. Part of Ember Workbench.
 
 ## Install
@@ -22,7 +22,7 @@ export default defineConfig({
 })
 ```
 
-The guide: <https://joegaudet.com/till/guide/ember.html>
+The guide: <https://ember-workbench.dev/till/guide/ember.html>
 
 ## License
 
