@@ -6,16 +6,19 @@ Supabase Realtime sends each change to the Ember app (through the Dovetail store
 a `secret` or `server` value.
 
 - `till_public_config`: one row for each environment. Any client can read it.
-- `till_notice`: one row for each change of a key. Only the `authenticated` role and the
-  service role can read it. The `anon` role cannot.
+- `till_notice`: one row for each change of a key. Only the server role can read it: the
+  service role, or another role that bypasses row-level security. The `anon` and
+  `authenticated` roles cannot read it, so a browser never gets a notice. A browser gets the
+  public values from `till_public_config` (through the Dovetail store feed).
 
-Row-level security is on for both tables. No role has a write policy, so only a role that
-bypasses row-level security (the service role) or the owner of the tables (the watcher) can
-write them. The statements that name the Supabase roles (`anon`, `authenticated`) and the
-`supabase_realtime` publication run only if those exist, so the SQL also runs on a plain
-PostgreSQL database. Each statement can run again with no change.
+Row-level security is on for both tables. `till_notice` has no policy. No role has a write
+policy, so only a role that bypasses row-level security (the service role) or the owner of the
+tables (the watcher) can write them. The statements that name the Supabase roles (`anon`,
+`authenticated`) and the `supabase_realtime` publication run only if those exist, so the SQL
+also runs on a plain PostgreSQL database. Each statement can run again with no change.
 
-Migration 0001 runs these statements. Do not change them: add statements and a new migration.
+Migration 0001 runs these statements. After the first release of till-django, do not change
+them: add statements and a new migration.
 """
 
 from typing import Final
@@ -47,6 +50,8 @@ create index if not exists till_notice_environment_changed_at
     "alter table public.till_public_config enable row level security;",
     "alter table public.till_notice enable row level security;",
     "drop policy if exists till_public_config_read on public.till_public_config;",
+    # Only the server role reads the notices: remove a read policy from an earlier SQL.
+    "drop policy if exists till_notice_read on public.till_notice;",
     """\
 create policy till_public_config_read on public.till_public_config
   for select to public using (true);""",
@@ -62,10 +67,6 @@ begin
     revoke all on public.till_public_config from authenticated;
     revoke all on public.till_notice from authenticated;
     grant select on public.till_public_config to authenticated;
-    grant select on public.till_notice to authenticated;
-    drop policy if exists till_notice_read on public.till_notice;
-    create policy till_notice_read on public.till_notice
-      for select to authenticated using (true);
   end if;
 end
 $$;""",

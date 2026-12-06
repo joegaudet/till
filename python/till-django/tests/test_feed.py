@@ -141,16 +141,15 @@ def test_any_client_can_read_the_public_config_and_nobody_can_write_it() -> None
     assert "revoke all on public.till_public_config from authenticated;" in sql
 
 
-def test_only_the_authenticated_and_service_roles_can_read_the_notices() -> None:
+def test_only_the_server_role_can_read_the_notices() -> None:
     sql = flat(feed_sql())
+    # The server role bypasses row-level security. The browser roles get no grant and no policy.
     assert "revoke all on public.till_notice from anon;" in sql
-    assert "grant select on public.till_notice to anon" not in sql
-    assert (
-        "create policy till_notice_read on public.till_notice "
-        "for select to authenticated using (true);"
-    ) in sql
-    assert "grant select on public.till_notice to authenticated;" in sql
-    assert sql.count("create policy") == 2
+    assert "revoke all on public.till_notice from authenticated;" in sql
+    assert "grant select on public.till_notice" not in sql
+    assert "drop policy if exists till_notice_read on public.till_notice;" in sql
+    assert "create policy till_notice_read" not in sql
+    assert sql.count("create policy") == 1
 
 
 def test_the_supabase_roles_are_used_only_if_they_exist() -> None:
