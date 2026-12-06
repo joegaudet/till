@@ -1,9 +1,9 @@
 # Till
 
 One manifest, `till.yml`, for each secret and setting of an app. 1Password, AWS, Vault, GCP and
-Azure hold the values; Till reads them when a process starts, and Ember, Rails, Django, Node and
-edge runtimes get typed access to them. The Ember app gets only the keys that are safe for the
-browser, and the build fails when a secret gets into the bundle. Part of Ember Workbench.
+Azure hold the values; Till reads them when a process starts, and Ember, Rails, Django, FastAPI,
+Node and edge runtimes get typed access to them. The Ember app gets only the keys that are safe for
+the browser, and the build fails when a secret gets into the bundle. Part of Ember Workbench.
 
 Site and guide: <https://joegaudet.com/till/>
 
@@ -48,6 +48,7 @@ till gen                       # typed modules for TypeScript, Ruby and Python
 | `packages/vite`, `ember`                             | The Ember side: `virtual:till/public`, the `till` service and the three guards.               |
 | `ruby/till`, `ruby/till-rails`                       | The gems: `Till.define`, `Till.env`, the Railtie and the boot check.                          |
 | `python/till-core`, `python/till-django`             | The packages: `TillEnv`, the Django app, the template tag and the store feed.                 |
+| `python/till-fastapi`                                | The FastAPI package: the boot check, the Jinja2 global and the store feed tables.             |
 | `docs/`                                              | The one-pager, the ADRs and the site (`docs/site`).                                           |
 
 Till is in preview: nothing is on npm, RubyGems or PyPI yet.

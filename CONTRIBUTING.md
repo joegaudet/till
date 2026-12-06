@@ -16,7 +16,7 @@ pnpm lint
 pnpm typecheck
 pnpm test            # Vitest for the packages; node:test for the spec, the site and the publish plan
 pnpm ruby:check      # RuboCop, Steep and RSpec for ruby/till and ruby/till-rails
-pnpm python:check    # Ruff, mypy (strict) and pytest for python/till-core and python/till-django
+pnpm python:check    # Ruff, mypy (strict) and pytest for each package in python/
 node scripts/build-site.mjs --check
 ```
 

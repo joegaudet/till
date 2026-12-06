@@ -1,7 +1,7 @@
 name: binaries
 
-# The single-file `till` binaries, for hosts with no Node (Rails and Django images). They go on
-# the GitHub release of the tag. The gem and the wheel carry them in a later release.
+# The single-file `till` binaries, for hosts with no Node (Rails, Django and FastAPI images). They
+# go on the GitHub release of the tag. The gem and the wheel carry them in a later release.
 #
 # release.yml comes from the Ember Workbench release kit, so this job is in its own workflow. It
 # starts when release.yml ends with success on a v* tag. Then the npm packages are published and
