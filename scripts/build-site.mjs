@@ -30,7 +30,7 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;8
 // The guide, in reading order. A group is one heading of the side menu.
 export const GUIDE = [
   ['Start', ['index', 'manifest', 'stores']],
-  ['Hosts', ['rails', 'django', 'node', 'edge', 'ember']],
+  ['Hosts', ['rails', 'django', 'fastapi', 'node', 'edge', 'ember']],
   ['Operate', ['sync', 'live-updates']],
   ['Reference', ['cli', 'security']],
 ]
@@ -84,7 +84,10 @@ export const REPO = [
     'In the repo',
   ],
   ['The gems <code>till</code> and <code>till-rails</code>', 'In the repo'],
-  ['The Python packages <code>till-core</code> and <code>till-django</code>', 'In the repo'],
+  [
+    'The Python packages <code>till-core</code>, <code>till-django</code> and <code>till-fastapi</code>',
+    'In the repo',
+  ],
   ['<code>@till-ts/node</code> and <code>@till-ts/next</code>', 'In the repo'],
   ['<code>@till-ts/edge</code> for Cloudflare Workers, Vercel Edge and Deno Deploy', 'In the repo'],
   [

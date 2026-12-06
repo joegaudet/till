@@ -1,0 +1,154 @@
+<!--
+title: FastAPI
+nav: FastAPI
+description: Use Till in a FastAPI app: till-core and till-fastapi, the generated module, the check in the lifespan, the till_public_config() Jinja2 global and live updates through a hosted store feed with SQLAlchemy and Alembic.
+-->
+<p class="eyebrow">Hosts</p>
+<h1>FastAPI</h1>
+<p class="lead">
+  The packages <code>till-core</code> and <code>till-fastapi</code> give typed access to the keys,
+  check them when the app starts, and fill the public config of the Ember app.
+</p>
+<ul class="jump">
+  <li><a href="#install">Install</a></li>
+  <li><a href="#gen">The module</a></li>
+  <li><a href="#read">Read a key</a></li>
+  <li><a href="#boot">The start check</a></li>
+  <li><a href="#start">Start the app</a></li>
+  <li><a href="#inject">Public config for Ember</a></li>
+  <li><a href="#live">Live updates</a></li>
+</ul>
+
+<h2 id="install">Install</h2>
+<pre><code>pip install till-core "till-fastapi[jinja2,sqlalchemy]"</code></pre>
+<p>
+  The import name of <code>till-core</code> is <code>till</code>. The name <code>till</code> on
+  PyPI belongs to a different project. The wheel carries the <code>till</code> binary, so the
+  image of the app needs no Node. The packages read env vars only. They have no store code and
+  no YAML parser.
+</p>
+<p>
+  The extras are optional. <code>jinja2</code> is for the public config in templates.
+  <code>sqlalchemy</code> is for the live update tables.
+</p>
+<p>
+  Requirements: Python 3.11 or later, and FastAPI 0.115 or later. The live update tables need
+  SQLAlchemy 2.0 or later.
+</p>
+
+<h2 id="gen">The module</h2>
+<p>Add the path of the Python module to <code>till.yml</code>, then run <code>till gen</code>.</p>
+<pre><code>gen:
+  python: acme/till_gen.py</code></pre>
+<p>
+  The module is the same as for Django. See <a href="django.html#gen">Django</a>. Commit the
+  file, and run <code>till gen --check</code> in CI.
+</p>
+
+<h2 id="read">Read a key</h2>
+<p class="file">acme/main.py</p>
+<pre><code>from fastapi import FastAPI
+from till_fastapi import setup_till
+
+from acme.till_gen import env
+
+app = FastAPI()
+setup_till(app, env=env)
+
+stripe.api_key = env.stripe_secret_key
+WEB_CONCURRENCY = env.web_concurrency  # int, 2 by default</code></pre>
+<p>
+  The attribute name is the key name in lowercase. <code>env</code> reads the env var of the
+  key, gives it the type of the key, and uses the default when the env var is not set.
+</p>
+
+<h2 id="boot">The start check</h2>
+<p>
+  <code>setup_till(app)</code> checks each key in the lifespan of the app, before the lifespan of
+  the app runs. If a key is missing or has a bad type, the lifespan raises
+  <code>TillConfigError</code>, and uvicorn does not start. The error lists each problem at one
+  time, with the key, the kind and the type. It never shows a value.
+</p>
+<pre><code>$ uvicorn acme.main:app
+till_fastapi.conf.TillConfigError: Till: 1 key is missing for production
+  STRIPE_SECRET_KEY  secret  str
+Run `till check -e production`.
+
+ERROR:    Application startup failed. Exiting.</code></pre>
+<p>
+  With no <code>env</code> argument, the check uses the module in the env var
+  <code>TILL_ENV_MODULE</code>, or <code>till_gen</code>. A command that needs no env can skip
+  the check. Set <code>TILL_SKIP_CHECK=1</code> for that command only.
+</p>
+
+<h2 id="start">Start the app</h2>
+<pre><code>till run -e production -- uvicorn acme.main:app</code></pre>
+<p>
+  On a platform that cannot read a store, <code>till sync</code> puts the values in the env of
+  the app. The app then starts with no <code>till run</code>, and the check still runs. See
+  <a href="sync.html">Sync</a>.
+</p>
+
+<h2 id="inject">Public config for Ember</h2>
+<p>
+  In inject mode, the server fills the public config of the Ember app when it sends
+  <code>index.html</code>. Add the global to the Jinja2 templates of the app:
+</p>
+<pre><code>from fastapi.templating import Jinja2Templates
+from till_fastapi.templates import setup_templates
+
+templates = Jinja2Templates(directory="templates")
+setup_templates(templates, env=env)</code></pre>
+<p>Then, in the template that serves the Ember app:</p>
+<pre><code>{{ till_public_config() }}</code></pre>
+<p>
+  The global writes <code>&lt;script type="application/json" id="till-public"&gt;</code> with the
+  public keys only. The text is the same, byte for byte, as the text of the Django tag. See
+  <a href="ember.html#modes">Ember</a>.
+</p>
+
+<h2 id="live">Live updates</h2>
+<p>
+  Dovetail has no Python server. So a FastAPI app gets live updates through a hosted store feed,
+  as a Django app does: Supabase Realtime first, and Neon Realtime when its Dovetail adapter is
+  stable (ADR-0003).
+</p>
+<pre><code>live:
+  publish: supabase
+  url: https://abcdefghijklmnop.supabase.co
+  token: op://Acme CI/Supabase/service_role_key</code></pre>
+<ul>
+  <li>
+    <code>till_fastapi.feed</code> makes the two tables, <code>till_public_config</code> and
+    <code>till_notice</code>, their row-level security and the Realtime publication. It runs the
+    same SQL as the migration of <code>till_django</code>, so the tables are the same.
+  </li>
+  <li>
+    In an Alembic revision, call <code>feed.upgrade(op)</code> and
+    <code>feed.downgrade(op)</code>. Give <code>feed.include_name</code> to
+    <code>context.configure()</code>, so autogenerate does not remove the tables.
+  </li>
+  <li>
+    With no migration tool, call <code>create_feed_tables(engine)</code>.
+    <code>python -m till_fastapi feed-sql</code> prints the SQL.
+  </li>
+  <li>
+    Any client can read <code>till_public_config</code>. Only the server role can read
+    <code>till_notice</code>. The tables hold public values, key names and versions only.
+  </li>
+</ul>
+<pre><code>from alembic import op
+from till_fastapi import feed
+
+
+def upgrade() -&gt; None:
+    feed.upgrade(op)
+
+
+def downgrade() -&gt; None:
+    feed.downgrade(op)</code></pre>
+<pre><code>till run --watch -e production -- uvicorn acme.main:app</code></pre>
+<p>
+  With <code>--watch</code>, the wrapper reads the new value and restarts its child after a
+  random delay of 0 to 30 seconds. See <a href="live-updates.html">Live updates</a>.
+</p>

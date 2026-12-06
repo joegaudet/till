@@ -43,6 +43,7 @@ test('the site has the landing page and one page for each guide topic', () => {
     'stores',
     'rails',
     'django',
+    'fastapi',
     'node',
     'edge',
     'ember',
@@ -244,7 +245,7 @@ test('the landing page has the sections of the design', () => {
       ?.length,
     6,
   )
-  for (const host of ['Rails', 'Django', 'Node', 'Ember', 'Workers'])
+  for (const host of ['Rails', 'Django', 'FastAPI', 'Node', 'Ember', 'Workers'])
     assert.match(html, new RegExp(`role="tab"[^>]*>${host}</button>`), host)
   for (const [scheme] of SCHEMES) assert.ok(html.includes(`<code class="scheme">${scheme}`), scheme)
   // The example till.yml of the one-pager.

@@ -43,6 +43,7 @@ description: Install Till, write a first till.yml from a .env file, start the ap
 <tr><td>Ember</td><td>6 or later</td></tr>
 <tr><td>Ruby and Rails</td><td>Ruby 3.3 or later, Rails 7.1 or later</td></tr>
 <tr><td>Python and Django</td><td>Python 3.11 or later, Django 4.2 LTS or later</td></tr>
+<tr><td>Python and FastAPI</td><td>Python 3.11 or later, FastAPI 0.115 or later</td></tr>
 </tbody>
 </table>
 </div>
@@ -60,8 +61,8 @@ description: Install Till, write a first till.yml from a .env file, start the ap
 </div>
 <p>
   The CLI is <code>@till-ts/cli</code>. It is also one binary for each platform. The gem
-  <code>till</code> and the Python package <code>till-core</code> carry this binary, so a Rails
-  or Django app needs no Node.
+  <code>till</code> and the Python package <code>till-core</code> carry this binary, so a Rails,
+  Django or FastAPI app needs no Node.
 </p>
 <h3>Node and Ember</h3>
 <pre><code>pnpm add -D @till-ts/cli @till-ts/1password @till-ts/aws</code></pre>
@@ -74,6 +75,8 @@ description: Install Till, write a first till.yml from a .env file, start the ap
 <pre><code>bundle add till till-rails</code></pre>
 <h3>Django</h3>
 <pre><code>pip install till-core till-django</code></pre>
+<h3>FastAPI</h3>
+<pre><code>pip install till-core "till-fastapi[jinja2,sqlalchemy]"</code></pre>
 
 <h2 id="init">Write till.yml</h2>
 <p>If the app has a <code>.env</code> file, start from it.</p>
@@ -193,8 +196,8 @@ Start bin/dev with 3 env vars. No file written.</code></pre>
   <li><a href="stores.html">Stores</a>: the identity that Till uses for each store.</li>
   <li>
     The hosts: <a href="rails.html">Rails</a>, <a href="django.html">Django</a>,
-    <a href="node.html">Node and Next.js</a>, <a href="edge.html">edge runtimes</a> and
-    <a href="ember.html">Ember</a>.
+    <a href="fastapi.html">FastAPI</a>, <a href="node.html">Node and Next.js</a>,
+    <a href="edge.html">edge runtimes</a> and <a href="ember.html">Ember</a>.
   </li>
   <li><a href="security.html">Security model</a>: what Till does with a value.</li>
 </ul>

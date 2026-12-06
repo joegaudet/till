@@ -4,12 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Till</title>
-    <meta name="description" content="One manifest for the secrets and the env config of an app, for Ember, Rails, Django and Node. The values stay in 1Password, AWS, Vault, GCP or Azure. Not released yet. Part of Ember Workbench." />
+    <meta name="description" content="One manifest for the secrets and the env config of an app, for Ember, Rails, Django, FastAPI and Node. The values stay in 1Password, AWS, Vault, GCP or Azure. Not released yet. Part of Ember Workbench." />
     <link rel="canonical" href="https://joegaudet.com/till/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Till" />
     <meta property="og:title" content="Till: one manifest for secrets and env config" />
-    <meta property="og:description" content="till.yml lists each key that an app needs. The values stay in the stores that the team uses. Ember, Rails, Django and Node get typed access." />
+    <meta property="og:description" content="till.yml lists each key that an app needs. The values stay in the stores that the team uses. Ember, Rails, Django, FastAPI and Node get typed access." />
     <meta property="og:url" content="https://joegaudet.com/till/" />
     <meta property="og:image" content="https://joegaudet.com/till/og-image.png" />
     <meta property="og:image:width" content="1200" />
@@ -58,7 +58,7 @@
       </script>
       <div class="container hero">
         <div class="hero-copy">
-          <p class="eyebrow">Secrets and config for Ember, Rails, Django and Node</p>
+          <p class="eyebrow">Secrets and config for Ember, Rails, Django, FastAPI and Node</p>
           <h1>One manifest for each <span class="gradient-text">secret and setting</span>.</h1>
           <p class="hero-sub">
             One file, <code>till.yml</code>, lists each key that your app needs: its kind, its
@@ -140,16 +140,16 @@
         <article>
           <h3>One manifest for each stack</h3>
           <p>
-            <code>till run</code> starts Rails, Django or Node with the values in its env. The CLI
-            is one binary, and the gem and the wheel carry it. A Rails or Django image needs no
-            Node.
+            <code>till run</code> starts Rails, Django, FastAPI or Node with the values in its env.
+            The CLI is one binary, and the gem and the wheel carry it. A Rails, Django or FastAPI
+            image needs no Node.
           </p>
         </article>
         <article>
           <h3>Typed access in each host</h3>
           <p>
-            <code>till gen</code> writes a typed module for TypeScript, Ruby and Python. Rails and
-            Django check the keys at boot, and stop with one list of each missing key.
+            <code>till gen</code> writes a typed module for TypeScript, Ruby and Python. Rails,
+            Django and FastAPI check the keys at boot, and stop with one list of each missing key.
           </p>
         </article>
         <article>
@@ -204,8 +204,8 @@
           <li>
             <h3>Your app</h3>
             <p>
-              Rails, Django, Node and edge code read typed values. The Ember app gets the public
-              keys only.
+              Rails, Django, FastAPI, Node and edge code read typed values. The Ember app gets the
+              public keys only.
             </p>
           </li>
         </ol>
@@ -293,6 +293,7 @@ live:                               # changes go live through Dovetail
           <div role="tablist" aria-label="Host">
             <button type="button" role="tab" id="host-tab-rails" aria-controls="host-rails" aria-selected="true">Rails</button>
             <button type="button" role="tab" id="host-tab-django" aria-controls="host-django" aria-selected="false">Django</button>
+            <button type="button" role="tab" id="host-tab-fastapi" aria-controls="host-fastapi" aria-selected="false">FastAPI</button>
             <button type="button" role="tab" id="host-tab-node" aria-controls="host-node" aria-selected="false">Node</button>
             <button type="button" role="tab" id="host-tab-ember" aria-controls="host-ember" aria-selected="false">Ember</button>
             <button type="button" role="tab" id="host-tab-workers" aria-controls="host-workers" aria-selected="false">Workers</button>
@@ -357,6 +358,36 @@ STRIPE_SECRET_KEY = env.stripe_secret_key</code></pre>
 Run `till check -e production`.</code></pre>
                 <p class="note">
                   <code>till_django</code> checks the keys in <code>AppConfig.ready()</code>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div role="tabpanel" id="host-fastapi" aria-labelledby="host-tab-fastapi" tabindex="0">
+            <div class="panel-cols">
+              <div>
+                <p class="file">acme/main.py</p>
+                <pre><code>from fastapi import FastAPI
+from till_fastapi import setup_till
+
+from acme.till_gen import env
+
+app = FastAPI()
+setup_till(app, env=env)
+stripe.api_key = env.stripe_secret_key   # str</code></pre>
+                <p class="note">
+                  The module <code>acme/till_gen.py</code> is the same as for Django.
+                </p>
+              </div>
+              <div>
+                <p class="file">The boot, with one key missing</p>
+                <pre><code>TillConfigError: Till: 1 key is missing for production
+  STRIPE_SECRET_KEY  secret  str
+Run `till check -e production`.
+ERROR:    Application startup failed. Exiting.</code></pre>
+                <p class="note">
+                  <code>till_fastapi</code> checks the keys in the lifespan of the app, so
+                  uvicorn does not start.
                 </p>
               </div>
             </div>
@@ -539,7 +570,7 @@ export default {
                 <td><span class="state state-yes">In the repo</span></td>
               </tr>
               <tr>
-                <td>The Python packages <code>till-core</code> and <code>till-django</code></td>
+                <td>The Python packages <code>till-core</code>, <code>till-django</code> and <code>till-fastapi</code></td>
                 <td><span class="state state-yes">In the repo</span></td>
               </tr>
               <tr>
@@ -640,8 +671,8 @@ export default {
         <p class="note">
           Other tools also read stores when a process starts: <code>op run</code> reads
           <code>op://</code> references, and varlock has a schema and providers for many stores.
-          Till is for the Ember Workbench stack: the Ember guards and the inject mode, typed Rails
-          and Django code, and sync to the platforms.
+          Till is for the Ember Workbench stack: the Ember guards and the inject mode, typed Rails,
+          Django and FastAPI code, and sync to the platforms.
         </p>
       </section>
 
