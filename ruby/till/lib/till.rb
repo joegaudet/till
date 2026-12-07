@@ -9,7 +9,7 @@ require_relative "till/env"
 require_relative "till/browser_config"
 require_relative "till/binary"
 
-# Typed access to the env vars of a Till manifest. See https://joegaudet.com/till/.
+# Typed access to the env vars of a Till manifest. See https://ember-workbench.dev/till/.
 #
 # `till gen` writes config/till.rb with `Till.define`, and `till run -- <command>` gives each value
 # to the process as an env var. The gem has no store code and no YAML parser.

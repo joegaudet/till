@@ -2,7 +2,7 @@
 
 The core of Till: the manifest parser, the references, typed coercion, the store provider contract and the code that `till gen` writes. The CLI and each host package use it.
 
-Part of [Till](https://joegaudet.com/till/), one manifest for the secrets and the settings of an
+Part of [Till](https://ember-workbench.dev/till/), one manifest for the secrets and the settings of an
 app. Part of Ember Workbench.
 
 ## Install
@@ -34,7 +34,7 @@ export const manifest = defineManifest({
 const env = checkEnv(manifest, process.env) // typed, or TillMissingKeysError
 ```
 
-The guide: <https://joegaudet.com/till/guide/manifest.html>
+The guide: <https://ember-workbench.dev/till/guide/manifest.html>
 
 ## License
 

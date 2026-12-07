@@ -11,7 +11,7 @@ dependencies = []
 classifiers = ["Typing :: Typed"]
 
 [project.urls]
-Homepage = "https://joegaudet.com/till/"
+Homepage = "https://ember-workbench.dev/till/"
 Repository = "https://github.com/joegaudet/till"
 Source = "https://github.com/joegaudet/till/tree/main/python/till-core"
 Issues = "https://github.com/joegaudet/till/issues"

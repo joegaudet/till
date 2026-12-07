@@ -1,6 +1,6 @@
 # till (Ruby)
 
-The Ruby gem of [Till](https://joegaudet.com/till/). Till is one manifest, `till.yml`, for the
+The Ruby gem of [Till](https://ember-workbench.dev/till/). Till is one manifest, `till.yml`, for the
 secrets and the settings of an app. The values stay in 1Password, AWS, Vault, GCP or Azure.
 
 The Till CLI reads the stores. `till run -- <command>` gives each value to the command as an env

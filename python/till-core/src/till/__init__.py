@@ -1,4 +1,4 @@
-"""Typed env values from the Till manifest. See https://joegaudet.com/till/.
+"""Typed env values from the Till manifest. See https://ember-workbench.dev/till/.
 
 `till gen` writes a module with an `Env` class. Each attribute reads its env var, typed:
 

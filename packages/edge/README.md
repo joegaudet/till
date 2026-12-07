@@ -2,7 +2,7 @@
 
 Till for edge runtimes: typed access to the bindings of Cloudflare Workers, Vercel Edge and Deno Deploy, checked one time for each isolate, and the public config through HTMLRewriter.
 
-Part of [Till](https://joegaudet.com/till/), one manifest for the secrets and the settings of an
+Part of [Till](https://ember-workbench.dev/till/), one manifest for the secrets and the settings of an
 app. Part of Ember Workbench.
 
 ## Install
@@ -25,7 +25,7 @@ export default {
 }
 ```
 
-The guide: <https://joegaudet.com/till/guide/edge.html>
+The guide: <https://ember-workbench.dev/till/guide/edge.html>
 
 ## License
 

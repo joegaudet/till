@@ -2,7 +2,7 @@
 
 Till for Node: `load()` gives typed access to the keys of `till.yml`, from the env (under `till run`) or from the stores. It reads a changed value in place, and fills the public config of an Ember app.
 
-Part of [Till](https://joegaudet.com/till/), one manifest for the secrets and the settings of an
+Part of [Till](https://ember-workbench.dev/till/), one manifest for the secrets and the settings of an
 app. Part of Ember Workbench.
 
 ## Install
@@ -24,7 +24,7 @@ env.on('change', () => {
 })
 ```
 
-The guide: <https://joegaudet.com/till/guide/node.html>
+The guide: <https://ember-workbench.dev/till/guide/node.html>
 
 ## License
 

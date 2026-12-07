@@ -1,6 +1,6 @@
 # till-core
 
-The Python core of [Till](https://joegaudet.com/till/). Till is one manifest (`till.yml`) for
+The Python core of [Till](https://ember-workbench.dev/till/). Till is one manifest (`till.yml`) for
 the secrets and the settings of an app. The values stay in the stores of your team (1Password,
 AWS, Vault, GCP and Azure).
 
