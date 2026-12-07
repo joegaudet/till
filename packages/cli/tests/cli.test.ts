@@ -180,7 +180,11 @@ describe('till', () => {
     expect(await main(['help'], w.deps)).toBe(0)
     expect(w.out.text).toBe(HELP)
     expect(await main(['--version'], w.deps)).toBe(0)
-    expect(w.out.text).toContain('0.1.0')
+    // The version of package.json, which the release changes, not a copy of it.
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
+      version: string
+    }
+    expect(w.out.text).toContain(pkg.version)
     expect(await main(['nope'], w.deps)).toBe(2)
     expect(w.err.text).toContain('unknown command')
   })

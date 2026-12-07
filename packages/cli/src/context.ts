@@ -17,8 +17,10 @@ import {
 import { gcpSecretManager } from '@till-ts/gcp'
 import { onePassword } from '@till-ts/1password'
 import { vault } from '@till-ts/vault'
+import pkg from '../package.json' with { type: 'json' }
 
-export const VERSION = '0.1.0'
+// The release changes the version in package.json. The bundlers (tsup, bun, Vite) inline it.
+export const VERSION: string = pkg.version
 export const MANIFEST_NAME = 'till.yml'
 
 export interface Writer {
