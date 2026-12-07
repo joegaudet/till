@@ -2,5 +2,13 @@
   "repo": "joegaudet/till",
   "node": "24",
   "npm": { "packages": "packages/*" },
-  "pages": true
+  "pages": true,
+  "pypi": [
+    { "dir": "python/till-core", "name": "till-core" },
+    { "dir": "python/till-django", "name": "till-django" }
+  ],
+  "rubygems": [
+    { "dir": "ruby/till", "name": "till" },
+    { "dir": "ruby/till-rails", "name": "till-rails" }
+  ]
 }
