@@ -176,6 +176,8 @@ importers:
         specifier: workspace:*
         version: link:../vault
 
+  packages/skills: {}
+
   packages/vault:
     dependencies:
       '@till-ts/core':
