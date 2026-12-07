@@ -13,6 +13,7 @@
     "packages/*/vitest.config.ts",
     "packages/*/tests/**/*.ts",
     "scripts/*.mjs",
+    "scripts/scribe-palette/*.mjs",
     "packages/*/scripts/*.mjs"
   ],
   "exclude": ["packages/ember/**", "packages/vite/tests/fixtures/**"]
