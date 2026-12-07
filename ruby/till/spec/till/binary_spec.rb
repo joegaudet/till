@@ -53,14 +53,14 @@ RSpec.describe Till::Binary do
     end
   end
 
-  # In a child process, because a successful exec replaces the process. An argument longer than
-  # 128 KiB makes exec fail on Linux (E2BIG).
+  # In a child process, because a successful exec replaces the process. A 2 MiB argument makes exec
+  # fail with E2BIG on Linux (128 KiB for each argument) and on macOS (1 MiB for all of them).
   it "exits with 126 when the system cannot start the binary" do
     Dir.mktmpdir do |dir|
       path = File.join(dir, "till")
       File.write(path, "#!/bin/sh\necho started\n")
       File.chmod(0o755, path)
-      script = 'require "till/binary"; exit Till::Binary.run(["x" * 200_000], path: ARGV[0])'
+      script = 'require "till/binary"; exit Till::Binary.run(["x" * 2_097_152], path: ARGV[0])'
       out, err, status = Open3.capture3(RbConfig.ruby, "-I", File.join(gem_root, "lib"), "-e", script, path)
       expect([out, status.exitstatus]).to eq(["", 126])
       expect(err).to start_with("till: Till cannot start #{path}:")
