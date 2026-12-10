@@ -206,7 +206,7 @@ test('each page has the sibling nav and the Ember Workbench footer', () => {
       html.includes(`<link rel="stylesheet" href="${up(page)}workbench-footer.css" />`),
       page,
     )
-    for (const sibling of ['benchdog', 'skillsaw', 'harnessed', 'ember-joinery', 'switchyard'])
+    for (const sibling of ['benchdog', 'skillsaw', 'harnessed', 'joinery', 'switchyard'])
       assert.ok(
         html.includes(`href="https://ember-workbench.dev/${sibling}/"`),
         `${page}: ${sibling}`,
