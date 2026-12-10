@@ -1,6 +1,6 @@
 {
   "name": "@till-ts/azure",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "The Azure Key Vault store for Till: azure-kv:// references.",
   "keywords": [
     "till",

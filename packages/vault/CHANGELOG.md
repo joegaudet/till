@@ -1,5 +1,13 @@
 # @till-ts/vault
 
+## 0.2.0
+
+### Patch Changes
+
+- 7a4404c: The homepage and the docs links are now on https://ember-workbench.dev/.
+- Updated dependencies [7a4404c]
+  - @till-ts/core@0.2.0
+
 ## 0.1.1
 
 ### Patch Changes
