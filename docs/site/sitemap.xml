@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://joegaudet.com/till/</loc></url>
-  <url><loc>https://joegaudet.com/till/guide/</loc></url>
-  <url><loc>https://joegaudet.com/till/guide/manifest.html</loc></url>
-  <url><loc>https://joegaudet.com/till/guide/stores.html</loc></url>
-  <url><loc>https://joegaudet.com/till/guide/rails.html</loc></url>
-  <url><loc>https://joegaudet.com/till/guide/django.html</loc></url>
-  <url><loc>https://joegaudet.com/till/guide/node.html</loc></url>
-  <url><loc>https://joegaudet.com/till/guide/edge.html</loc></url>
-  <url><loc>https://joegaudet.com/till/guide/ember.html</loc></url>
-  <url><loc>https://joegaudet.com/till/guide/sync.html</loc></url>
-  <url><loc>https://joegaudet.com/till/guide/live-updates.html</loc></url>
-  <url><loc>https://joegaudet.com/till/guide/cli.html</loc></url>
-  <url><loc>https://joegaudet.com/till/guide/security.html</loc></url>
+  <url><loc>https://ember-workbench.dev/till/</loc></url>
+  <url><loc>https://ember-workbench.dev/till/guide/</loc></url>
+  <url><loc>https://ember-workbench.dev/till/guide/manifest.html</loc></url>
+  <url><loc>https://ember-workbench.dev/till/guide/stores.html</loc></url>
+  <url><loc>https://ember-workbench.dev/till/guide/rails.html</loc></url>
+  <url><loc>https://ember-workbench.dev/till/guide/django.html</loc></url>
+  <url><loc>https://ember-workbench.dev/till/guide/node.html</loc></url>
+  <url><loc>https://ember-workbench.dev/till/guide/edge.html</loc></url>
+  <url><loc>https://ember-workbench.dev/till/guide/ember.html</loc></url>
+  <url><loc>https://ember-workbench.dev/till/guide/sync.html</loc></url>
+  <url><loc>https://ember-workbench.dev/till/guide/live-updates.html</loc></url>
+  <url><loc>https://ember-workbench.dev/till/guide/cli.html</loc></url>
+  <url><loc>https://ember-workbench.dev/till/guide/security.html</loc></url>
 </urlset>

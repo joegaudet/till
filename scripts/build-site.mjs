@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url'
 
 import { renderFooter } from './workbench-footer/footer.mjs'
 
-export const ORIGIN = 'https://joegaudet.com/till/'
+export const ORIGIN = 'https://ember-workbench.dev/till/'
 const GITHUB = 'https://github.com/joegaudet/till'
 const PICO = 'https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css'
 const FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap'
@@ -161,6 +161,7 @@ function head(page, up) {
   return `<!doctype html>
 <html lang="en">
   <head>
+    <script>if (location.hostname === 'joegaudet.com') location.replace('https://ember-workbench.dev/till' + location.pathname.slice(5) + location.search + location.hash)</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${esc(title)}</title>

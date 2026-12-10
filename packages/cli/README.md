@@ -2,7 +2,7 @@
 
 The `till` command: `init`, `run`, `check`, `status`, `get`, `gen`, `scan`, `sync`, `doctor` and `watch`. It reads the values from the stores, and prints no value.
 
-Part of [Till](https://joegaudet.com/till/), one manifest for the secrets and the settings of an
+Part of [Till](https://ember-workbench.dev/till/), one manifest for the secrets and the settings of an
 app. Part of Ember Workbench.
 
 ## Install
@@ -21,7 +21,7 @@ till gen                        # typed modules for TypeScript, Ruby and Python
 till sync vercel-web -e production --plan
 ```
 
-The guide: <https://joegaudet.com/till/guide/cli.html>
+The guide: <https://ember-workbench.dev/till/guide/cli.html>
 
 ## License
 

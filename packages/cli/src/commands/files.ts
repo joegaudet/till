@@ -178,7 +178,7 @@ export async function init(argv: string[], deps: Deps): Promise<number> {
   const opVault = args.values.get('vault') ?? 'Development'
   const lines = [
     '# till.yml: the contract of the env of this app. It holds references to stores, never secret values.',
-    '# Docs: https://joegaudet.com/till/guide/manifest.html',
+    '# Docs: https://ember-workbench.dev/till/guide/manifest.html',
     'version: 1',
     '',
     'environments:',

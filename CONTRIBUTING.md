@@ -84,23 +84,20 @@ them. Change `release-kit.json`, then run `node scripts/release-kit/release-kit.
 has the details. The binaries job is in `binaries.yml`, because the kit writes all of
 `release.yml`.
 
-npm tries OIDC trusted publishing first. A package with no trust setting uses the optional
-`NPM_TOKEN` secret. Make it from the root of joegaudet.github.io with
-`node ember-workbench/release-kit/token.mjs --repo joegaudet/till --yes`: Till is not in
-`family.json` yet, so give the repo.
+Each registry publishes through OIDC trusted publishing. No registry token is stored in GitHub.
+The trusted publisher of each package is the repository `joegaudet/till`, the workflow
+`release.yml`, and (for PyPI and RubyGems.org) the environment `release`.
 
-None of the packages is on npm yet, and npm sets trust only for a name that exists. So for the
-first release, do one of these:
+- npm: the 13 `@till-ts/*` packages. Trust is set on each one. For a new package, claim the name
+  from your laptop first: `node scripts/release-kit/claim.mjs <name> --yes`. It publishes a
+  deprecated 0.0.0 stub with 2FA and sets the trust.
+- RubyGems.org: the gems `till` and `till-rails`.
+- PyPI: `till-core` and `till-django`. Before the first release of a new name, add a pending
+  trusted publisher on PyPI. `node scripts/release-kit/trust.mjs` prints the values.
 
-- Claim each name from your laptop: `node scripts/release-kit/claim.mjs <name> --yes`. It
-  publishes a deprecated 0.0.0 stub with 2FA and sets `joegaudet/till` / `release.yml` as the
-  trusted publisher. The tag release then publishes through OIDC.
-- Or give the repo the `NPM_TOKEN` secret. The tag release then publishes with the token. Set
-  trust after it, with `node scripts/release-kit/trust.mjs --yes`.
-
-The gems and the Python packages are not in `release-kit.json` yet: they carry the binary in a
-later release. Then copy the kit again, and add `rubygems`, `pypi` and `rubygemsOwner` to
-`release-kit.json`.
+The gems and the Python packages have their own versions, which the `v*` tag does not set. A
+release publishes each version that the registry does not have. The gems and the wheels do not
+carry the `till` binary yet: their `till` command tells the user to install `@till-ts/cli`.
 
 The version job runs only when the variable `RELEASE_APP_CLIENT_ID` and the secret
 `RELEASE_APP_PRIVATE_KEY` of the release GitHub App are set.

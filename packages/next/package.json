@@ -1,6 +1,6 @@
 {
   "name": "@till-ts/next",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Till for Next.js: the public keys of till.yml as NEXT_PUBLIC_* env vars, typed, and a build error for a secret with a NEXT_PUBLIC_ name.",
   "keywords": [
     "till",
@@ -17,7 +17,7 @@
     "url": "git+https://github.com/joegaudet/till.git",
     "directory": "packages/next"
   },
-  "homepage": "https://joegaudet.com/till/",
+  "homepage": "https://ember-workbench.dev/till/",
   "bugs": "https://github.com/joegaudet/till/issues",
   "type": "module",
   "types": "./dist/index.d.ts",

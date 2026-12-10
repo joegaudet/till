@@ -1,7 +1,6 @@
 {
-  "slug": null,
+  "slug": "till",
   "name": "Till",
-  "logo": "logo.svg",
   "links": [
     ["Guide", "guide/"],
     ["GitHub", "https://github.com/joegaudet/till"],

@@ -1,6 +1,6 @@
 {
   "name": "@till-ts/vite",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Till for Vite: the virtual module virtual:till/public with the public keys only, bake and inject modes, and two guards that fail the build when a secret gets into browser code.",
   "keywords": [
     "till",
@@ -17,7 +17,7 @@
     "url": "git+https://github.com/joegaudet/till.git",
     "directory": "packages/vite"
   },
-  "homepage": "https://joegaudet.com/till/",
+  "homepage": "https://ember-workbench.dev/till/",
   "bugs": "https://github.com/joegaudet/till/issues",
   "type": "module",
   "types": "./dist/index.d.ts",
