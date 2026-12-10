@@ -186,6 +186,8 @@ function head(page, up) {
     <link rel="icon" href="${up}favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="${up}workbench-footer.css" />
     <script src="${up}site.js" defer></script>
+    <link rel="stylesheet" href="${up}vendor/scribe-palette/palette.css" />
+    <script type="module" src="${up}vendor/scribe-palette/palette.js"></script>
   </head>`
 }
 
@@ -205,6 +207,13 @@ function nav(up, guide) {
           <li><a href="${up}guide/"${current}>Guide</a></li>
           <li class="wide-only"><a href="${up}#stores-title">Stores</a></li>
           <li><a href="${GITHUB}">GitHub</a></li>
+          <li>
+            <div
+              data-scribe-palette
+              data-index="${up}search-index.json"
+              data-label="Search the guide"
+            ></div>
+          </li>
         </ul>
       </div>
     </nav>`

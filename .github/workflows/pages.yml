@@ -16,6 +16,8 @@ on:
       - 'docs/adr/**'
       - 'scripts/build-site.mjs'
       - 'scripts/site.test.mjs'
+      - 'scripts/scribe-palette/**'
+      - 'scripts/scribe-palette.test.mjs'
       - 'scripts/workbench-footer/**'
       - 'workbench-footer.json'
       - '.github/workflows/pages.yml'
@@ -41,7 +43,9 @@ jobs:
         with:
           node-version: 24
       # No dependencies: the tests use node:test only.
-      - run: node --test scripts/site.test.mjs scripts/workbench-footer.test.mjs
+      - run: node --test scripts/site.test.mjs scripts/workbench-footer.test.mjs scripts/scribe-palette.test.mjs
+      # The search index of the Scribe palette in the site header (scripts/scribe-palette).
+      - run: node scripts/scribe-palette/index.mjs
       - name: Put the site and the knowledge base in _site
         run: |
           mkdir -p _site/docs

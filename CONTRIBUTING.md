@@ -56,6 +56,12 @@ The site is `docs/site`. The sources are in `docs/site/_src`; `node scripts/buil
 the pages, and the output is committed. `pages.yml` publishes `docs/site` to GitHub Pages. The
 footer comes from `scripts/workbench-footer` (a copy of the Ember Workbench kit: do not edit it).
 
+The search in the site header is the Scribe command palette. The bundle is a copy in
+`docs/site/vendor/scribe-palette/`. `pages.yml` runs `node scripts/scribe-palette/index.mjs`
+before the upload, and the script writes `docs/site/search-index.json`. Run it before a local
+preview, or the search finds nothing. `scripts/scribe-palette/README.md` tells how to update the
+bundle.
+
 ## The binaries
 
 `pnpm binary` builds the single-file `till` binaries with `bun build --compile` into

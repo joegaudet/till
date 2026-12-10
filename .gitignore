@@ -29,3 +29,6 @@ __pycache__/
 .ruff_cache/
 python/*/dist/
 python/*/uv.lock
+
+# The search index of the Scribe palette (scripts/scribe-palette/index.mjs).
+docs/site/search-index.json

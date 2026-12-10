@@ -14,6 +14,8 @@ export default tseslint.config(
       'packages/*/tests/fixtures/**',
       // The Workbench release kit: a locked copy (scripts/release-kit/lock.json).
       'scripts/release-kit/**',
+      // The copy of buildIndex from the Scribe bundle (scripts/scribe-palette/sync.mjs).
+      'scripts/scribe-palette/build-index.mjs',
       '.claude/**',
       // The expected output of `till gen`: the vectors compare it byte for byte.
       'spec/**',
@@ -50,6 +52,7 @@ export default tseslint.config(
       'packages/*/vitest.config.ts',
       'packages/*/tests/**/*.ts',
       'scripts/*.mjs',
+      'scripts/scribe-palette/*.mjs',
       'packages/*/scripts/*.mjs',
     ],
     languageOptions: {
@@ -61,7 +64,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['scripts/*.mjs', 'packages/*/scripts/*.mjs'],
+    files: ['scripts/*.mjs', 'scripts/scribe-palette/*.mjs', 'packages/*/scripts/*.mjs'],
     languageOptions: {
       globals: { console: 'readonly', fetch: 'readonly', process: 'readonly' },
     },
