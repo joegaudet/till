@@ -1,6 +1,6 @@
 name: pages
 
-# Publishes docs/site to GitHub Pages at joegaudet.com/till/: the landing page and the guide.
+# Publishes docs/site to GitHub Pages at ember-workbench.dev/till/: the landing page and the guide.
 # scripts/build-site.mjs writes the pages from docs/site/_src, and the output is committed, so
 # this workflow has no build step. It checks that the pages are current, then uploads docs/site
 # as it is, with the skillsaw knowledge base (docs/index.html, the one-pager and the ADRs) at

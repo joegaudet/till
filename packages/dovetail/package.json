@@ -1,6 +1,6 @@
 {
   "name": "@till-ts/dovetail",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Live updates for Till through Dovetail: the watcher, the publishers and the notice client. Public values and notices only, never secrets.",
   "keywords": [
     "till",
@@ -16,7 +16,7 @@
     "url": "git+https://github.com/joegaudet/till.git",
     "directory": "packages/dovetail"
   },
-  "homepage": "https://joegaudet.com/till/",
+  "homepage": "https://ember-workbench.dev/till/",
   "bugs": "https://github.com/joegaudet/till/issues",
   "type": "module",
   "types": "./dist/index.d.ts",

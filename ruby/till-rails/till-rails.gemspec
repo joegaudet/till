@@ -11,7 +11,7 @@ Gem::Specification.new do |spec|
   spec.summary = "Till for Rails: config/till.rb at boot, the boot check and till_public_config_tag."
   spec.description = "A Railtie that loads config/till.rb before the initializers, stops the boot when a key " \
                      "is missing or invalid, and a view helper for the browser config of Ember inject mode."
-  spec.homepage = "https://joegaudet.com/till/"
+  spec.homepage = "https://ember-workbench.dev/till/"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.3"
 

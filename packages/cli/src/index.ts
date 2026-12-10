@@ -47,7 +47,7 @@ Usage: till <command> [options]
   watch [-e ENV] [--once]               send live updates through Dovetail
 
 Common options: -e, --env ENV (or TILL_ENV), -f, --manifest PATH (or TILL_MANIFEST).
-Till prints no value. Docs: https://joegaudet.com/till/guide/
+Till prints no value. Docs: https://ember-workbench.dev/till/guide/
 `
 
 export async function main(argv: string[], deps: Deps = defaultDeps()): Promise<number> {

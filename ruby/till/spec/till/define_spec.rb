@@ -56,7 +56,8 @@ RSpec.describe "Till.define and Till.env" do
       key :class, :string, kind: :server
     end
     ENV.update("HASH" => "2", "READ" => "3")
-    ENV.delete("CLASS")
+    # The host can set these. XQuartz on macOS sets DISPLAY, for example.
+    %w[FREEZE RAISE DISPLAY CLASS].each { |name| ENV.delete(name) }
     expect([Till.env.hash, Till.env.freeze, Till.env.raise, Till.env.read, Till.env.display]).to eq([2, 1, 1, 3, 1])
     expect { Till.env.class }.to raise_error(Till::MissingKeys, /CLASS +server +string/)
     expect { Till.env[:nope] }.to raise_error(KeyError)

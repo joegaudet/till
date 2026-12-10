@@ -11,7 +11,7 @@ Gem::Specification.new do |spec|
   spec.summary = "Typed access to the env vars of a Till manifest, and the till binary."
   spec.description = "Till.env reads the env vars that `till run` gives, with the types that `till gen` writes " \
                      "in config/till.rb. The gem has no store code and no YAML parser."
-  spec.homepage = "https://joegaudet.com/till/"
+  spec.homepage = "https://ember-workbench.dev/till/"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.3"
 

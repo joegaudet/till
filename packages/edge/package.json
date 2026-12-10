@@ -1,6 +1,6 @@
 {
   "name": "@till-ts/edge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Till for edge runtimes: typed access to the bindings of Cloudflare Workers, Vercel Edge and Deno Deploy, and the public config through HTMLRewriter.",
   "keywords": [
     "till",
@@ -18,7 +18,7 @@
     "url": "git+https://github.com/joegaudet/till.git",
     "directory": "packages/edge"
   },
-  "homepage": "https://joegaudet.com/till/",
+  "homepage": "https://ember-workbench.dev/till/",
   "bugs": "https://github.com/joegaudet/till/issues",
   "type": "module",
   "types": "./dist/index.d.ts",

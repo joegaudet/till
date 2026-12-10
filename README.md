@@ -5,7 +5,7 @@ Azure hold the values; Till reads them when a process starts, and Ember, Rails, 
 edge runtimes get typed access to them. The Ember app gets only the keys that are safe for the
 browser, and the build fails when a secret gets into the bundle. Part of Ember Workbench.
 
-Site and guide: <https://joegaudet.com/till/>
+Site and guide: <https://ember-workbench.dev/till/>
 
 ```yaml
 # till.yml: references to the stores, never secret values

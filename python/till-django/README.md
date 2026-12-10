@@ -1,6 +1,6 @@
 # till-django
 
-[Till](https://joegaudet.com/till/) for Django 4.2 and later. The app has:
+[Till](https://ember-workbench.dev/till/) for Django 4.2 and later. The app has:
 
 - A check of the env at boot. A missing or invalid key stops the boot with
   `ImproperlyConfigured`.
