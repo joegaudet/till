@@ -54,8 +54,8 @@ export const SCHEMES = [
 ]
 
 // The state of each part, for the table "What is in the repo" on the landing page. "In the repo"
-// means that the code is in the repo, not that it is released or done. Till is not released, so
-// no state names a registry. Change a state when a part lands.
+// means that the code is in the repo, not that it is released or done.
+// Change a state when a part lands.
 export const REPO_STATES = ['In the repo', 'Planned']
 export const REPO = [
   ['The design: the one-pager and ADR-0001 to ADR-0003', 'In the repo'],
@@ -292,7 +292,6 @@ ${footer(config, family, '', 'index.html')}
 ${nav('../', true)}
     <div class="container guide-shell">
       <aside class="guide-side">
-<p class="preview"><strong>Preview:</strong> Till is not released yet.</p>
 ${guideMenu(pages, name)}
       </aside>
       <main id="main" class="doc">

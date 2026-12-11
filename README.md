@@ -50,7 +50,9 @@ till gen                       # typed modules for TypeScript, Ruby and Python
 | `python/till-core`, `python/till-django`             | The packages: `TillEnv`, the Django app, the template tag and the store feed.                 |
 | `docs/`                                              | The one-pager, the ADRs and the site (`docs/site`).                                           |
 
-Till is in preview: nothing is on npm, RubyGems or PyPI yet.
+Till is released. The `@till-ts` packages are on npm at version 0.2.0.
+The gems `till` and `till-rails` are on RubyGems at version 0.1.0.
+The Python packages `till-core` and `till-django` are on PyPI at version 0.1.0.
 
 ## Contributing
 
