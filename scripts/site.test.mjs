@@ -173,7 +173,7 @@ test('the site says that Till is released, with the version on each registry', (
   const html = read('index.html')
   const status = html.match(/class="status"\s*>([\s\S]*?)<\/span/)?.[1] ?? ''
   assert.match(status, /Released on npm, RubyGems and PyPI/)
-  assert.match(html, /<h2 id="repo-title">What is in the repo<\/h2>/)
+  assert.match(html, /<h2 id="repo-title">What is in the repo<a class="section-link"/)
   assert.match(
     html,
     /Till is released\. The <code>@till-ts<\/code> packages on npm are at version 0\.2\.0\./,
@@ -254,6 +254,20 @@ test('the landing page has the sections of the design', () => {
   assert.match(html, /vercel-web:\n {4}type: vercel/)
   assert.match(html, /\nlive: /)
   assert.match(html, /A till is the small drawer of a tool chest/)
+})
+
+test('each section heading of the landing page has a "#" link to its section', () => {
+  const html = read('index.html')
+  const headings = [...html.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)]
+  assert.equal(headings.length, 7)
+  for (const [, id, inner] of headings) {
+    const text = inner.replace(/<a class="section-link"[\s\S]*$/, '').trim()
+    assert.ok(
+      inner.endsWith(`<a class="section-link" href="#${id}" aria-label="Link to “${text}”">#</a>`),
+      id,
+    )
+  }
+  assert.match(read('site.css'), /h2:hover > \.section-link/)
 })
 
 test('each page that build-site.mjs writes is current, and two builds give the same bytes', () => {
