@@ -1,5 +1,5 @@
 // Checks the site in docs/site: the parts that Pages and link previews need, the brass colours
-// of the brand, the release state (Till is not released), the shared nav and footer, that each
+// of the brand, the release state (Till is released), the shared nav and footer, that each
 // page that scripts/build-site.mjs writes is current, and that each local link resolves.
 // It uses node:test only, so it runs with no install: `node --test scripts/site.test.mjs`.
 import assert from 'node:assert/strict'
@@ -169,25 +169,17 @@ test('site.css keeps the shared nav bar and wood grain of the Workbench sites', 
   assert.match(css, /\.hero-band::before\s*\{[^}]*background-size:\s*48px 48px/)
 })
 
-test('the site says that Till is not released, and names no registry as a source', () => {
+test('the site says that Till is released, with the version on each registry', () => {
   const html = read('index.html')
   const status = html.match(/class="status"\s*>([\s\S]*?)<\/span/)?.[1] ?? ''
-  assert.match(status, /Not released yet/)
+  assert.match(status, /Released on npm, RubyGems and PyPI/)
   assert.match(html, /<h2 id="repo-title">What is in the repo<\/h2>/)
-  assert.match(html, /Nothing is on npm, RubyGems or PyPI yet\./)
-  for (const page of pages()) {
-    const text = read(page)
-    assert.doesNotMatch(
-      text,
-      /\bOn (npm|RubyGems|PyPI)\b|Released:|npmjs\.com|rubygems\.org\/gems|pypi\.org\/project/,
-      page,
-    )
-  }
-  for (const name of GUIDE_PAGES) {
-    const found =
-      read(guidePath(name)).match(/Preview:<\/strong> Till is not released yet\./g) ?? []
-    assert.equal(found.length, 1, `${name}: one preview note`)
-  }
+  assert.match(
+    html,
+    /Till is released\. The <code>@till-ts<\/code> packages on npm are at version 0\.2\.0\./,
+  )
+  for (const page of pages())
+    assert.doesNotMatch(read(page), /not released|Preview:<\/strong>/i, page)
   // The table of parts uses the known states only.
   for (const [, state] of REPO) assert.ok(REPO_STATES.includes(state), state)
   const rows = html.match(/<span class="state state-(?:yes|no)">([^<]+)<\/span>/g) ?? []
