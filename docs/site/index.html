@@ -335,7 +335,7 @@ live:                               # changes go live through Dovetail
 <p>A Railtie loads config/till.rb before the initializers, and stops the boot when a key is missing or bad.</p></div>
 <span class="wo-status is-ok">On RubyGems · 0.1.0</span></div>
 <div class="wo-install"><code>bundle add till till-rails</code><button type="button" class="wo-copy" data-copy="bundle add till till-rails" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-ruby"># config/till.rb, written by till gen
+<pre class="wo-snippet" tabindex="0"><code class="language-ruby"># config/till.rb, written by till gen
 Till.define do
   key :stripe_secret_key, :string, kind: :secret
   key :checkout_mode, :enum, kind: :public, values: %w[hosted embedded], default: &quot;hosted&quot;
@@ -356,7 +356,7 @@ Till.env.web_concurrency # Integer, 2 by default</code></pre>
 <p>The app checks each key in AppConfig.ready(), and stops the boot when a key is missing or bad.</p></div>
 <span class="wo-status is-ok">On PyPI · 0.1.0</span></div>
 <div class="wo-install"><code>pip install till-django</code><button type="button" class="wo-copy" data-copy="pip install till-django" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-python"># acme/till_gen.py, written by till gen
+<pre class="wo-snippet" tabindex="0"><code class="language-python"># acme/till_gen.py, written by till gen
 from typing import Literal
 
 from till import Public, Secret, Server, TillEnv
@@ -382,11 +382,11 @@ STRIPE_SECRET_KEY = env.stripe_secret_key</code></pre>
 </ul>
 </section>
 <section class="wo-panel" id="servers-node" data-host="node" data-palette-section="Works on › Node" aria-labelledby="servers-node-title">
-<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/node.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-node-title">Node <span class="wo-lang">Node</span></h3>
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/node.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-node-title">Node</h3>
 <p>load() gives typed values from the env or from the stores, and reads a changed value in place.</p></div>
 <span class="wo-status is-ok">On npm · 0.2.0</span></div>
 <div class="wo-install"><code>pnpm add @till-ts/node</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/node" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">// src/till.gen.ts, written by till gen
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">// src/till.gen.ts, written by till gen
 export const manifest = defineManifest({
   STRIPE_SECRET_KEY: secret(string),
   CHECKOUT_MODE: publicKey(CheckoutMode, 'hosted'),
@@ -417,7 +417,7 @@ env.on('change', () =&gt; {
 <p>Gives the public keys to Next.js as NEXT_PUBLIC_* env vars, and fails the build on a secret with that name.</p></div>
 <span class="wo-status is-ok">On npm · 0.2.0</span></div>
 <div class="wo-install"><code>pnpm add @till-ts/next</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/next" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">// next.config.ts
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">// next.config.ts
 import { withTill } from '@till-ts/next'
 import { manifest } from './src/till.gen'
 
@@ -439,7 +439,7 @@ const config = tillPublic(manifest) // the public keys only, typed</code></pre>
 <p>Gives typed access to the bindings of Cloudflare Workers, Vercel Edge and Deno Deploy.</p></div>
 <span class="wo-status is-ok">On npm · 0.2.0</span></div>
 <div class="wo-install"><code>pnpm add @till-ts/edge</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/edge" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">// src/worker.ts
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">// src/worker.ts
 // `till sync cloudflare-api -e production`
 // puts the values in the Worker secrets.
 import { tillEnv } from '@till-ts/edge'
@@ -463,7 +463,7 @@ export default {
 <p>Gives the Ember app the public keys only, and fails the build when browser code reads a secret.</p></div>
 <span class="wo-status is-ok">On npm · 0.2.0</span></div>
 <div class="wo-install"><code>pnpm add -D @till-ts/vite</code><button type="button" class="wo-copy" data-copy="pnpm add -D @till-ts/vite" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-typescript">// vite.config.mjs
+<pre class="wo-snippet" tabindex="0"><code class="language-typescript">// vite.config.mjs
 import { till } from '@till-ts/vite'
 
 export default defineConfig({
@@ -489,7 +489,7 @@ export default class CheckoutForm extends Component {
 <p>Reads op:// references with the 1Password CLI: the app for people, a service account token for machines.</p></div>
 <span class="wo-status is-ok">On npm · 0.2.0</span></div>
 <div class="wo-install"><code>pnpm add @till-ts/1password</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/1password" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-yaml"># till.yml
+<pre class="wo-snippet" tabindex="0"><code class="language-yaml"># till.yml
 STRIPE_SECRET_KEY:
   kind: secret
   development: op://Acme Dev/Stripe/secret_key</code></pre>
@@ -504,7 +504,7 @@ STRIPE_SECRET_KEY:
 <p>Reads aws-sm:// and aws-ssm:// references in batches, with the IAM role of the host or GitHub OIDC in CI.</p></div>
 <span class="wo-status is-ok">On npm · 0.2.0</span></div>
 <div class="wo-install"><code>pnpm add @till-ts/aws</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/aws" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-yaml"># till.yml
+<pre class="wo-snippet" tabindex="0"><code class="language-yaml"># till.yml
 DATABASE_URL:
   kind: secret
   type: url
@@ -525,7 +525,7 @@ SENTRY_DSN:
 <p>Reads vault:// references to KV version 2 in HashiCorp Vault or OpenBao.</p></div>
 <span class="wo-status is-ok">On npm · 0.2.0</span></div>
 <div class="wo-install"><code>pnpm add @till-ts/vault</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/vault" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-yaml"># till.yml
+<pre class="wo-snippet" tabindex="0"><code class="language-yaml"># till.yml
 STRIPE_SECRET_KEY:
   kind: secret
   production: vault://secret/acme/production#stripe_secret_key</code></pre>
@@ -540,7 +540,7 @@ STRIPE_SECRET_KEY:
 <p>Reads gcp-sm:// references from GCP Secret Manager, with Application Default Credentials.</p></div>
 <span class="wo-status is-ok">On npm · 0.2.0</span></div>
 <div class="wo-install"><code>pnpm add @till-ts/gcp</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/gcp" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-yaml"># till.yml
+<pre class="wo-snippet" tabindex="0"><code class="language-yaml"># till.yml
 STRIPE_SECRET_KEY:
   kind: secret
   production: gcp-sm://acme-prod/stripe-secret-key</code></pre>
@@ -555,7 +555,7 @@ STRIPE_SECRET_KEY:
 <p>Reads azure-kv:// references from Azure Key Vault, with DefaultAzureCredential.</p></div>
 <span class="wo-status is-ok">On npm · 0.2.0</span></div>
 <div class="wo-install"><code>pnpm add @till-ts/azure</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/azure" hidden>Copy</button></div>
-<pre class="wo-snippet"><code class="language-yaml"># till.yml
+<pre class="wo-snippet" tabindex="0"><code class="language-yaml"># till.yml
 STRIPE_SECRET_KEY:
   kind: secret
   production: azure-kv://acme-prod/stripe-secret-key</code></pre>
