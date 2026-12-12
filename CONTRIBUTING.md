@@ -56,6 +56,12 @@ The site is `docs/site`. The sources are in `docs/site/_src`; `node scripts/buil
 the pages, and the output is committed. `pages.yml` publishes `docs/site` to GitHub Pages. The
 footer comes from `scripts/workbench-footer` (a copy of the Ember Workbench kit: do not edit it).
 
+The Works on rack at the top of `#servers` shows a gem for each host and each store of the
+packages. Its settings are in `workbench-works-on.json`, and the kit is a copy in
+`scripts/workbench-works-on/` (do not edit it). `build-site.mjs` writes the rack, so the settings
+have no targets. After a release, run `node scripts/workbench-works-on/works-on.mjs --registries`,
+then `node scripts/build-site.mjs`.
+
 The search in the site header is the Scribe command palette. The bundle is a copy in
 `docs/site/vendor/scribe-palette/`. `pages.yml` runs `node scripts/scribe-palette/index.mjs`
 before the upload, and the script writes `docs/site/search-index.json`. Run it before a local

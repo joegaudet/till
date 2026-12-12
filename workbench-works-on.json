@@ -1,0 +1,177 @@
+{
+  "tool": "till",
+  "name": "Till",
+  "repo": "https://github.com/joegaudet/till",
+  "branch": "main",
+  "accent": [
+    "#a16207",
+    "#facc15"
+  ],
+  "shelves": [
+    {
+      "label": "Frameworks and runtimes",
+      "entries": [
+        {
+          "host": "rails",
+          "package": "till-rails",
+          "registry": "rubygems",
+          "version": "0.1.0",
+          "path": "ruby/till-rails",
+          "install": "bundle add till till-rails",
+          "note": "A Railtie loads config/till.rb before the initializers, and stops the boot when a key is missing or bad.",
+          "guide": "guide/rails.html",
+          "snippet": {
+            "language": "ruby",
+            "code": "# config/till.rb, written by till gen\nTill.define do\n  key :stripe_secret_key, :string, kind: :secret\n  key :checkout_mode, :enum, kind: :public, values: %w[hosted embedded], default: \"hosted\"\n  key :web_concurrency, :int, kind: :server, default: 2\nend\n\n# app/services/charge.rb\nStripe.api_key = Till.env.stripe_secret_key # String\nTill.env.web_concurrency # Integer, 2 by default"
+          }
+        },
+        {
+          "host": "django",
+          "package": "till-django",
+          "registry": "pypi",
+          "version": "0.1.0",
+          "path": "python/till-django",
+          "install": "pip install till-django",
+          "note": "The app checks each key in AppConfig.ready(), and stops the boot when a key is missing or bad.",
+          "guide": "guide/django.html",
+          "snippet": {
+            "language": "python",
+            "code": "# acme/till_gen.py, written by till gen\nfrom typing import Literal\n\nfrom till import Public, Secret, Server, TillEnv\n\n\nclass Env(TillEnv):\n    stripe_secret_key: Secret[str]\n    checkout_mode: Public[Literal[\"hosted\", \"embedded\"]] = \"hosted\"\n    web_concurrency: Server[int] = 2\n\n\nenv = Env()\n\n# acme/settings.py\nfrom acme.till_gen import env\n\nINSTALLED_APPS = [..., \"till_django\"]\nSTRIPE_SECRET_KEY = env.stripe_secret_key"
+          }
+        },
+        {
+          "host": "node",
+          "package": "@till-ts/node",
+          "registry": "npm",
+          "version": "0.2.0",
+          "path": "packages/node",
+          "install": "pnpm add @till-ts/node",
+          "note": "load() gives typed values from the env or from the stores, and reads a changed value in place.",
+          "guide": "guide/node.html",
+          "snippet": {
+            "language": "typescript",
+            "code": "// src/till.gen.ts, written by till gen\nexport const manifest = defineManifest({\n  STRIPE_SECRET_KEY: secret(string),\n  CHECKOUT_MODE: publicKey(CheckoutMode, 'hosted'),\n  WEB_CONCURRENCY: server(int, 2),\n})\n\n// src/server.ts\nimport { load } from '@till-ts/node'\nimport { manifest } from './till.gen.ts'\n\n// Under till run, load() reads process.env.\n// Alone, it reads the stores. No env var holds the value.\nconst env = await load(manifest)\nlet stripe = new Stripe(env.STRIPE_SECRET_KEY)\n\n// A live update: load() reads the new value in place.\nenv.on('change', () => {\n  stripe = new Stripe(env.STRIPE_SECRET_KEY)\n})"
+          }
+        },
+        {
+          "host": "nextjs",
+          "package": "@till-ts/next",
+          "registry": "npm",
+          "version": "0.2.0",
+          "path": "packages/next",
+          "install": "pnpm add @till-ts/next",
+          "note": "Gives the public keys to Next.js as NEXT_PUBLIC_* env vars, and fails the build on a secret with that name.",
+          "guide": "guide/node.html#next",
+          "snippet": {
+            "language": "typescript",
+            "code": "// next.config.ts\nimport { withTill } from '@till-ts/next'\nimport { manifest } from './src/till.gen'\n\nexport default withTill({ reactStrictMode: true }, { manifest })\n\n// app/checkout/form.tsx\nimport { tillPublic } from '@till-ts/next/client'\nimport { manifest } from '../../src/till.gen'\n\nconst config = tillPublic(manifest) // the public keys only, typed"
+          }
+        },
+        {
+          "host": "edge",
+          "package": "@till-ts/edge",
+          "registry": "npm",
+          "version": "0.2.0",
+          "path": "packages/edge",
+          "install": "pnpm add @till-ts/edge",
+          "note": "Gives typed access to the bindings of Cloudflare Workers, Vercel Edge and Deno Deploy.",
+          "guide": "guide/edge.html",
+          "snippet": {
+            "language": "typescript",
+            "code": "// src/worker.ts\n// `till sync cloudflare-api -e production`\n// puts the values in the Worker secrets.\nimport { tillEnv } from '@till-ts/edge'\nimport { manifest } from './till.gen.ts'\n\nexport default {\n  async fetch(request: Request, bindings: Env) {\n    // Typed, and checked one time for each isolate.\n    const env = tillEnv(manifest, bindings)\n    return checkout(request, env.STRIPE_SECRET_KEY)\n  },\n}"
+          }
+        },
+        {
+          "host": "vite",
+          "package": "@till-ts/vite",
+          "registry": "npm",
+          "version": "0.2.0",
+          "path": "packages/vite",
+          "install": "pnpm add -D @till-ts/vite",
+          "note": "Gives the Ember app the public keys only, and fails the build when browser code reads a secret.",
+          "guide": "guide/ember.html",
+          "snippet": {
+            "language": "typescript",
+            "code": "// vite.config.mjs\nimport { till } from '@till-ts/vite'\n\nexport default defineConfig({\n  plugins: [ember(), till({ mode: 'bake' })],\n})\n\n// app/components/checkout-form.gts\nexport default class CheckoutForm extends Component {\n  @service declare till: TillService;\n\n  get stripeKey() {\n    return this.till.public.STRIPE_PUBLISHABLE_KEY; // string\n  }\n}"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Secret stores",
+      "entries": [
+        {
+          "host": "1password",
+          "package": "@till-ts/1password",
+          "registry": "npm",
+          "version": "0.2.0",
+          "path": "packages/1password",
+          "install": "pnpm add @till-ts/1password",
+          "note": "Reads op:// references with the 1Password CLI: the app for people, a service account token for machines.",
+          "guide": "guide/stores.html#op",
+          "snippet": {
+            "language": "yaml",
+            "code": "# till.yml\nSTRIPE_SECRET_KEY:\n  kind: secret\n  development: op://Acme Dev/Stripe/secret_key"
+          }
+        },
+        {
+          "host": "aws",
+          "package": "@till-ts/aws",
+          "registry": "npm",
+          "version": "0.2.0",
+          "path": "packages/aws",
+          "install": "pnpm add @till-ts/aws",
+          "note": "Reads aws-sm:// and aws-ssm:// references in batches, with the IAM role of the host or GitHub OIDC in CI.",
+          "guide": "guide/stores.html#aws-sm",
+          "snippet": {
+            "language": "yaml",
+            "code": "# till.yml\nDATABASE_URL:\n  kind: secret\n  type: url\n  production: aws-sm://acme/production/app#database_url\n\nSENTRY_DSN:\n  kind: public\n  type: url\n  production: aws-ssm:///acme/production/sentry_dsn"
+          }
+        },
+        {
+          "host": "vault",
+          "package": "@till-ts/vault",
+          "registry": "npm",
+          "version": "0.2.0",
+          "path": "packages/vault",
+          "install": "pnpm add @till-ts/vault",
+          "note": "Reads vault:// references to KV version 2 in HashiCorp Vault or OpenBao.",
+          "guide": "guide/stores.html#vault",
+          "snippet": {
+            "language": "yaml",
+            "code": "# till.yml\nSTRIPE_SECRET_KEY:\n  kind: secret\n  production: vault://secret/acme/production#stripe_secret_key"
+          }
+        },
+        {
+          "host": "gcp",
+          "package": "@till-ts/gcp",
+          "registry": "npm",
+          "version": "0.2.0",
+          "path": "packages/gcp",
+          "install": "pnpm add @till-ts/gcp",
+          "note": "Reads gcp-sm:// references from GCP Secret Manager, with Application Default Credentials.",
+          "guide": "guide/stores.html#gcp",
+          "snippet": {
+            "language": "yaml",
+            "code": "# till.yml\nSTRIPE_SECRET_KEY:\n  kind: secret\n  production: gcp-sm://acme-prod/stripe-secret-key"
+          }
+        },
+        {
+          "host": "azure",
+          "package": "@till-ts/azure",
+          "registry": "npm",
+          "version": "0.2.0",
+          "path": "packages/azure",
+          "install": "pnpm add @till-ts/azure",
+          "note": "Reads azure-kv:// references from Azure Key Vault, with DefaultAzureCredential.",
+          "guide": "guide/stores.html#azure",
+          "snippet": {
+            "language": "yaml",
+            "code": "# till.yml\nSTRIPE_SECRET_KEY:\n  kind: secret\n  production: azure-kv://acme-prod/stripe-secret-key"
+          }
+        }
+      ]
+    }
+  ],
+  "targets": []
+}

@@ -143,6 +143,13 @@
   --wb-gutter: var(--space-gutter);
 }
 
+/* The shared Works on rack (workbench-works-on.css): a long line of a sample wraps, so the box
+   of the sample does not scroll, and a keyboard user can read all of it. */
+.wo-snippet > code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* A link for keyboard users that goes past the nav. It shows only when it has the focus. */
 .skip {
   position: absolute;

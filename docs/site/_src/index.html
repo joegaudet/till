@@ -243,170 +243,20 @@ live:                               # changes go live through Dovetail
         </p>
       </section>
 
-      <section class="container section" aria-labelledby="code-title">
-        <h2 id="code-title">Typed access in each host<a class="section-link" href="#code-title" aria-label="Link to “Typed access in each host”">#</a></h2>
+      <section id="servers" class="container section" aria-labelledby="code-title">
+        <p class="eyebrow">Works on</p>
+        <h2 id="code-title">Packages for Rails, Django, Node, Next.js, edge runtimes and Vite<a class="section-link" href="#code-title" aria-label="Link to “Packages for Rails, Django, Node, Next.js, edge runtimes and Vite”">#</a></h2>
         <p class="section-lead">
           <code>till gen</code> writes a typed module from <code>till.yml</code>. The module has
           the names, the kinds, the types and the defaults. It has no reference and no value.
+          Choose your host or your store.
         </p>
-        <div class="code-tabs" data-tabs>
-          <div role="tablist" aria-label="Host">
-            <button type="button" role="tab" id="host-tab-rails" aria-controls="host-rails" aria-selected="true">Rails</button>
-            <button type="button" role="tab" id="host-tab-django" aria-controls="host-django" aria-selected="false">Django</button>
-            <button type="button" role="tab" id="host-tab-node" aria-controls="host-node" aria-selected="false">Node</button>
-            <button type="button" role="tab" id="host-tab-ember" aria-controls="host-ember" aria-selected="false">Ember</button>
-            <button type="button" role="tab" id="host-tab-workers" aria-controls="host-workers" aria-selected="false">Workers</button>
-          </div>
-
-          <div role="tabpanel" id="host-rails" aria-labelledby="host-tab-rails" tabindex="0">
-            <div class="panel-cols">
-              <div>
-                <p class="file">config/till.rb · written by till gen</p>
-                <pre><code># Do not edit. Source: till.yml. Written by `till gen`.
-Till.define do
-  key :stripe_secret_key, :string, kind: :secret
-  key :checkout_mode, :enum, kind: :public, values: %w[hosted embedded], default: "hosted"
-  key :web_concurrency, :int, kind: :server, default: 2
-end</code></pre>
-                <p class="file">app/services/charge.rb</p>
-                <pre><code>Stripe.api_key = Till.env.stripe_secret_key   # String
-Till.env.web_concurrency                      # Integer, 2 by default</code></pre>
-              </div>
-              <div>
-                <p class="file">The boot, with one key missing</p>
-                <pre><code>=&gt; Booting Puma
-Till: 1 key is missing for production (Till::MissingKeys)
-  STRIPE_SECRET_KEY  secret  string
-Run `till check -e production` for the reason.
-Exited with status 1</code></pre>
-                <p class="note">
-                  A Railtie of <code>till-rails</code> checks the keys at boot. It lists each
-                  missing or bad key at one time, and never a value.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div role="tabpanel" id="host-django" aria-labelledby="host-tab-django" tabindex="0">
-            <div class="panel-cols">
-              <div>
-                <p class="file">acme/till_gen.py · written by till gen</p>
-                <pre><code># Do not edit. Source: till.yml. Written by `till gen`.
-from typing import Literal
-
-from till import Public, Secret, Server, TillEnv
-
-
-class Env(TillEnv):
-    stripe_secret_key: Secret[str]
-    checkout_mode: Public[Literal["hosted", "embedded"]] = "hosted"
-    web_concurrency: Server[int] = 2
-
-
-env = Env()</code></pre>
-              </div>
-              <div>
-                <p class="file">acme/settings.py</p>
-                <pre><code>from acme.till_gen import env
-
-INSTALLED_APPS = [..., "till_django"]
-STRIPE_SECRET_KEY = env.stripe_secret_key</code></pre>
-                <p class="file">The boot, with one key missing</p>
-                <pre><code>ImproperlyConfigured: Till: 1 key is missing for production
-  STRIPE_SECRET_KEY  secret  str
-Run `till check -e production`.</code></pre>
-                <p class="note">
-                  <code>till_django</code> checks the keys in <code>AppConfig.ready()</code>.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div role="tabpanel" id="host-node" aria-labelledby="host-tab-node" tabindex="0">
-            <div class="panel-cols">
-              <div>
-                <p class="file">src/till.gen.ts · written by till gen</p>
-                <pre><code>// Do not edit. Source: till.yml. Written by `till gen`.
-export const manifest = defineManifest({
-  STRIPE_SECRET_KEY: secret(string),
-  CHECKOUT_MODE: publicKey(CheckoutMode, 'hosted'),
-  WEB_CONCURRENCY: server(int, 2),
-})</code></pre>
-              </div>
-              <div>
-                <p class="file">src/server.ts</p>
-                <pre><code>import { load } from '@till-ts/node'
-import { manifest } from './till.gen.ts'
-
-// Under till run, load() reads process.env.
-// Alone, it reads the stores. No env var holds the value.
-const env = await load(manifest)
-let stripe = new Stripe(env.STRIPE_SECRET_KEY)
-
-// A live update: load() reads the new value in place.
-env.on('change', () => {
-  stripe = new Stripe(env.STRIPE_SECRET_KEY)
-})</code></pre>
-              </div>
-            </div>
-          </div>
-
-          <div role="tabpanel" id="host-ember" aria-labelledby="host-tab-ember" tabindex="0">
-            <div class="panel-cols">
-              <div>
-                <p class="file">app/components/checkout-form.gts</p>
-                <pre><code>export default class CheckoutForm extends Component {
-  @service declare till: TillService;
-
-  get stripeKey() {
-    return this.till.public.STRIPE_PUBLISHABLE_KEY; // string
-  }
-
-  get embedded() {
-    return this.till.public.CHECKOUT_MODE === CheckoutMode.Embedded;
-  }
-}</code></pre>
-              </div>
-              <div>
-                <p class="file">A read of a secret key in browser code</p>
-                <pre><code>app/components/checkout-form.gts:5:24 - error TS2339:
-  Property 'STRIPE_SECRET_KEY' does not exist on type 'TillPublic'.</code></pre>
-                <p class="file">vite.config.mjs</p>
-                <pre><code>plugins: [ember(), till({ mode: 'bake' })]</code></pre>
-                <p class="note">
-                  Bake the public values into the build, or inject them when the server sends
-                  <code>index.html</code>. <a href="guide/ember.html">Read about Ember</a>.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div role="tabpanel" id="host-workers" aria-labelledby="host-tab-workers" tabindex="0">
-            <div class="panel-cols">
-              <div>
-                <p class="file">src/worker.ts</p>
-                <pre><code>import { tillEnv } from '@till-ts/edge'
-import { manifest } from './till.gen.ts'
-
-export default {
-  async fetch(request: Request, bindings: Env) {
-    // Typed, and checked one time for each isolate.
-    const env = tillEnv(manifest, bindings)
-    return checkout(request, env.STRIPE_SECRET_KEY)
-  },
-}</code></pre>
-              </div>
-              <div>
-                <p class="file">The values go into the Worker secrets</p>
-                <pre><code>$ till sync cloudflare-api -e production</code></pre>
-                <p class="note">
-                  The same code runs on Cloudflare Workers, Vercel Edge and Deno Deploy.
-                  <a href="guide/edge.html">Read about edge runtimes</a>.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <!-- workbench-works-on: written by scripts/workbench-works-on/works-on.mjs; do not edit -->
+        <!-- /workbench-works-on -->
+        <p class="note">
+          Rails, Django and Node check each key at boot. A missing or bad key stops the boot. The
+          error lists each problem at one time, and never shows a value.
+        </p>
       </section>
 
       <section class="container section" aria-labelledby="stores-title">
