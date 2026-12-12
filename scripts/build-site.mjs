@@ -6,8 +6,10 @@
 // Sources:  docs/site/_src/index.html     the landing page: the hero and the sections
 //           docs/site/_src/guide/*.html   the text of each guide page
 //           workbench-footer.json         the settings of the Ember Workbench footer
-// Output:   docs/site/index.html, docs/site/guide/*.html, docs/site/sitemap.xml and
-//           docs/site/workbench-footer.css (a copy of scripts/workbench-footer/footer.css)
+//           workbench-works-on.json       the settings of the Works on rack
+// Output:   docs/site/index.html, docs/site/guide/*.html, docs/site/sitemap.xml,
+//           docs/site/workbench-footer.css (a copy of scripts/workbench-footer/footer.css), and
+//           docs/site/workbench-works-on.css and .js (copies of rack.css and rack.js of the kit)
 //
 // A source starts with one comment of `key: value` lines: `title`, `description`, `nav` (the
 // name in the guide menu) and, on the landing page, `og-title` and `og-description`. A source
@@ -21,6 +23,13 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { renderFooter } from './workbench-footer/footer.mjs'
+import {
+  START as RACK_START,
+  readConfig as readRackConfig,
+  readHosts,
+  renderRack,
+  stampPage,
+} from './workbench-works-on/works-on.mjs'
 
 export const ORIGIN = 'https://ember-workbench.dev/till/'
 const GITHUB = 'https://github.com/joegaudet/till'
@@ -184,8 +193,8 @@ function head(page, up) {
     <link rel="stylesheet" href="${FONTS}" />
     <link rel="stylesheet" href="${up}site.css" />
     <link rel="icon" href="${up}favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="${up}workbench-footer.css" />
-    <script src="${up}site.js" defer></script>
+    <link rel="stylesheet" href="${up}workbench-footer.css" />${page.rack ? `\n    <link rel="stylesheet" href="${up}workbench-works-on.css" />` : ''}
+    <script src="${up}site.js" defer></script>${page.rack ? `\n    <script src="${up}workbench-works-on.js" defer></script>` : ''}
     <link rel="stylesheet" href="${up}vendor/scribe-palette/palette.css" />
     <script type="module" src="${up}vendor/scribe-palette/palette.js"></script>
   </head>`
@@ -231,6 +240,19 @@ function footer(config, family, up, page) {
     <!-- /workbench-footer -->`
 }
 
+// The Works on rack of Ember Workbench: a gem for each host and each store of the packages. The
+// copy of the kit is in scripts/workbench-works-on/ (do not edit it), and the settings of this
+// site are in workbench-works-on.json. The settings have `"targets": []`, because this script
+// writes the rack: a source with the two markers of the kit gets the rack between them, and its
+// page loads workbench-works-on.css and workbench-works-on.js. After a release, run
+// `node scripts/workbench-works-on/works-on.mjs --registries`, then this script.
+function worksOn(root) {
+  const config = readRackConfig(root)
+  const hosts = readHosts(root)
+  return (page, html, up) =>
+    page.rack ? stampPage(html, renderRack(config, hosts, { up }), up) : html
+}
+
 function guideMenu(pages, current) {
   const href = name => (name === 'index' ? './' : `${name}.html`)
   const groups = GUIDE.map(([group, names]) => {
@@ -257,6 +279,7 @@ export function build(root) {
   const read = path => readFileSync(join(root, path), 'utf8')
   const config = JSON.parse(read('workbench-footer.json'))
   const family = JSON.parse(read('scripts/workbench-footer/family.json'))
+  const rack = worksOn(root)
 
   const sources = readdirSync(join(root, 'docs/site/_src/guide')).filter(f => f.endsWith('.html'))
   const extra = sources.map(f => f.slice(0, -5)).filter(n => !GUIDE_PAGES.includes(n))
@@ -271,11 +294,14 @@ export function build(root) {
       return [name, page]
     }),
   )
+  for (const page of [home, ...pages.values()]) page.rack = page.body.includes(RACK_START)
 
   const out = new Map()
   out.set(
     'index.html',
-    `${head(home, '')}
+    rack(
+      home,
+      `${head(home, '')}
   <body>
 ${nav('', false)}
 ${expand(home.body, '_src/index.html').trim()}
@@ -283,11 +309,15 @@ ${footer(config, family, '', 'index.html')}
   </body>
 </html>
 `,
+      '',
+    ),
   )
   for (const [name, page] of pages)
     out.set(
       `guide/${name}.html`,
-      `${head(page, '../')}
+      rack(
+        page,
+        `${head(page, '../')}
   <body class="guide">
 ${nav('../', true)}
     <div class="container guide-shell">
@@ -303,9 +333,13 @@ ${footer(config, family, '../', `guide/${name}.html`)}
   </body>
 </html>
 `,
+        '../',
+      ),
     )
 
   out.set('workbench-footer.css', read('scripts/workbench-footer/footer.css'))
+  out.set('workbench-works-on.css', read('scripts/workbench-works-on/rack.css'))
+  out.set('workbench-works-on.js', read('scripts/workbench-works-on/rack.js'))
   out.set(
     'sitemap.xml',
     `<?xml version="1.0" encoding="UTF-8"?>

@@ -239,8 +239,11 @@ test('the landing page has the sections of the design', () => {
       ?.length,
     6,
   )
-  for (const host of ['Rails', 'Django', 'Node', 'Ember', 'Workers'])
-    assert.match(html, new RegExp(`role="tab"[^>]*>${host}</button>`), host)
+  // The hosts section starts with the Works on rack: one panel for each host, and no tabs.
+  // scripts/workbench-works-on.test.mjs checks the rack.
+  assert.doesNotMatch(html, /role="tab"/)
+  for (const host of ['rails', 'django', 'node', 'nextjs', 'edge', 'vite'])
+    assert.ok(html.includes(`<section class="wo-panel" id="servers-${host}"`), host)
   for (const [scheme] of SCHEMES) assert.ok(html.includes(`<code class="scheme">${scheme}`), scheme)
   // The example till.yml of the one-pager.
   for (const key of [

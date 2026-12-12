@@ -25,7 +25,9 @@
     <link rel="stylesheet" href="site.css" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="workbench-footer.css" />
+    <link rel="stylesheet" href="workbench-works-on.css" />
     <script src="site.js" defer></script>
+    <script src="workbench-works-on.js" defer></script>
     <link rel="stylesheet" href="vendor/scribe-palette/palette.css" />
     <script type="module" src="vendor/scribe-palette/palette.js"></script>
   </head>
@@ -293,55 +295,68 @@ live:                               # changes go live through Dovetail
         </p>
       </section>
 
-      <section class="container section" aria-labelledby="code-title">
-        <h2 id="code-title">Typed access in each host<a class="section-link" href="#code-title" aria-label="Link to “Typed access in each host”">#</a></h2>
+      <section id="servers" class="container section" aria-labelledby="code-title">
+        <p class="eyebrow">Works on</p>
+        <h2 id="code-title">Packages for Rails, Django, Node, Next.js, edge runtimes and Vite<a class="section-link" href="#code-title" aria-label="Link to “Packages for Rails, Django, Node, Next.js, edge runtimes and Vite”">#</a></h2>
         <p class="section-lead">
           <code>till gen</code> writes a typed module from <code>till.yml</code>. The module has
           the names, the kinds, the types and the defaults. It has no reference and no value.
+          Choose your host or your store.
         </p>
-        <div class="code-tabs" data-tabs>
-          <div role="tablist" aria-label="Host">
-            <button type="button" role="tab" id="host-tab-rails" aria-controls="host-rails" aria-selected="true">Rails</button>
-            <button type="button" role="tab" id="host-tab-django" aria-controls="host-django" aria-selected="false">Django</button>
-            <button type="button" role="tab" id="host-tab-node" aria-controls="host-node" aria-selected="false">Node</button>
-            <button type="button" role="tab" id="host-tab-ember" aria-controls="host-ember" aria-selected="false">Ember</button>
-            <button type="button" role="tab" id="host-tab-workers" aria-controls="host-workers" aria-selected="false">Workers</button>
-          </div>
-
-          <div role="tabpanel" id="host-rails" aria-labelledby="host-tab-rails" tabindex="0">
-            <div class="panel-cols">
-              <div>
-                <p class="file">config/till.rb · written by till gen</p>
-                <pre><code># Do not edit. Source: till.yml. Written by `till gen`.
+        <!-- workbench-works-on: written by scripts/workbench-works-on/works-on.mjs; do not edit -->
+<!-- prettier-ignore -->
+<div class="wo" data-works-on="till" style="--wo-accent:light-dark(#a16207,#facc15)">
+<nav class="wo-rack" aria-label="The hosts of Till">
+<div class="wo-shelf">
+<p class="wo-shelf-label"><span>Frameworks and runtimes</span><span>6</span></p>
+<ul class="wo-gems">
+<li><a class="wo-gem" href="#servers-rails" data-host="rails" aria-current="true"><img src="https://ember-workbench.dev/images/hosts/rails.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Rails</span></a></li>
+<li><a class="wo-gem" href="#servers-django" data-host="django"><img src="https://ember-workbench.dev/images/hosts/django.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Django</span></a></li>
+<li><a class="wo-gem" href="#servers-node" data-host="node"><img src="https://ember-workbench.dev/images/hosts/node.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Node</span></a></li>
+<li><a class="wo-gem" href="#servers-nextjs" data-host="nextjs"><img src="https://ember-workbench.dev/images/hosts/nextjs.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Next.js</span></a></li>
+<li><a class="wo-gem" href="#servers-edge" data-host="edge"><img src="https://ember-workbench.dev/images/hosts/edge.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Edge runtimes</span></a></li>
+<li><a class="wo-gem" href="#servers-vite" data-host="vite"><img src="https://ember-workbench.dev/images/hosts/vite.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Vite</span></a></li>
+</ul>
+</div>
+<div class="wo-shelf">
+<p class="wo-shelf-label"><span>Secret stores</span><span>5</span></p>
+<ul class="wo-gems">
+<li><a class="wo-gem" href="#servers-1password" data-host="1password"><img src="https://ember-workbench.dev/images/hosts/1password.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">1Password</span></a></li>
+<li><a class="wo-gem" href="#servers-aws" data-host="aws"><img src="https://ember-workbench.dev/images/hosts/aws.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">AWS</span></a></li>
+<li><a class="wo-gem" href="#servers-vault" data-host="vault"><img src="https://ember-workbench.dev/images/hosts/vault.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Vault</span></a></li>
+<li><a class="wo-gem" href="#servers-gcp" data-host="gcp"><img src="https://ember-workbench.dev/images/hosts/gcp.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Google Cloud</span></a></li>
+<li><a class="wo-gem" href="#servers-azure" data-host="azure"><img src="https://ember-workbench.dev/images/hosts/azure.svg" alt="" width="48" height="48" loading="lazy" decoding="async"><span class="wo-name">Azure</span></a></li>
+</ul>
+</div>
+</nav>
+<div class="wo-panels">
+<section class="wo-panel" id="servers-rails" data-host="rails" data-palette-section="Works on › Rails" aria-labelledby="servers-rails-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/rails.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-rails-title">Rails <span class="wo-lang">Ruby</span></h3>
+<p>A Railtie loads config/till.rb before the initializers, and stops the boot when a key is missing or bad.</p></div>
+<span class="wo-status is-ok">On RubyGems · 0.1.0</span></div>
+<div class="wo-install"><code>bundle add till till-rails</code><button type="button" class="wo-copy" data-copy="bundle add till till-rails" hidden>Copy</button></div>
+<pre class="wo-snippet"><code class="language-ruby"># config/till.rb, written by till gen
 Till.define do
   key :stripe_secret_key, :string, kind: :secret
-  key :checkout_mode, :enum, kind: :public, values: %w[hosted embedded], default: "hosted"
+  key :checkout_mode, :enum, kind: :public, values: %w[hosted embedded], default: &quot;hosted&quot;
   key :web_concurrency, :int, kind: :server, default: 2
-end</code></pre>
-                <p class="file">app/services/charge.rb</p>
-                <pre><code>Stripe.api_key = Till.env.stripe_secret_key   # String
-Till.env.web_concurrency                      # Integer, 2 by default</code></pre>
-              </div>
-              <div>
-                <p class="file">The boot, with one key missing</p>
-                <pre><code>=&gt; Booting Puma
-Till: 1 key is missing for production (Till::MissingKeys)
-  STRIPE_SECRET_KEY  secret  string
-Run `till check -e production` for the reason.
-Exited with status 1</code></pre>
-                <p class="note">
-                  A Railtie of <code>till-rails</code> checks the keys at boot. It lists each
-                  missing or bad key at one time, and never a value.
-                </p>
-              </div>
-            </div>
-          </div>
+end
 
-          <div role="tabpanel" id="host-django" aria-labelledby="host-tab-django" tabindex="0">
-            <div class="panel-cols">
-              <div>
-                <p class="file">acme/till_gen.py · written by till gen</p>
-                <pre><code># Do not edit. Source: till.yml. Written by `till gen`.
+# app/services/charge.rb
+Stripe.api_key = Till.env.stripe_secret_key # String
+Till.env.web_concurrency # Integer, 2 by default</code></pre>
+<ul class="wo-links">
+<li><a href="https://rubygems.org/gems/till-rails"><code>till-rails</code> on RubyGems</a></li>
+<li><a href="guide/rails.html">Guide: Rails</a></li>
+<li><a href="https://github.com/joegaudet/till/tree/main/ruby/till-rails">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-django" data-host="django" data-palette-section="Works on › Django" aria-labelledby="servers-django-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/django.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-django-title">Django <span class="wo-lang">Python</span></h3>
+<p>The app checks each key in AppConfig.ready(), and stops the boot when a key is missing or bad.</p></div>
+<span class="wo-status is-ok">On PyPI · 0.1.0</span></div>
+<div class="wo-install"><code>pip install till-django</code><button type="button" class="wo-copy" data-copy="pip install till-django" hidden>Copy</button></div>
+<pre class="wo-snippet"><code class="language-python"># acme/till_gen.py, written by till gen
 from typing import Literal
 
 from till import Public, Secret, Server, TillEnv
@@ -349,43 +364,37 @@ from till import Public, Secret, Server, TillEnv
 
 class Env(TillEnv):
     stripe_secret_key: Secret[str]
-    checkout_mode: Public[Literal["hosted", "embedded"]] = "hosted"
+    checkout_mode: Public[Literal[&quot;hosted&quot;, &quot;embedded&quot;]] = &quot;hosted&quot;
     web_concurrency: Server[int] = 2
 
 
-env = Env()</code></pre>
-              </div>
-              <div>
-                <p class="file">acme/settings.py</p>
-                <pre><code>from acme.till_gen import env
+env = Env()
 
-INSTALLED_APPS = [..., "till_django"]
+# acme/settings.py
+from acme.till_gen import env
+
+INSTALLED_APPS = [..., &quot;till_django&quot;]
 STRIPE_SECRET_KEY = env.stripe_secret_key</code></pre>
-                <p class="file">The boot, with one key missing</p>
-                <pre><code>ImproperlyConfigured: Till: 1 key is missing for production
-  STRIPE_SECRET_KEY  secret  str
-Run `till check -e production`.</code></pre>
-                <p class="note">
-                  <code>till_django</code> checks the keys in <code>AppConfig.ready()</code>.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div role="tabpanel" id="host-node" aria-labelledby="host-tab-node" tabindex="0">
-            <div class="panel-cols">
-              <div>
-                <p class="file">src/till.gen.ts · written by till gen</p>
-                <pre><code>// Do not edit. Source: till.yml. Written by `till gen`.
+<ul class="wo-links">
+<li><a href="https://pypi.org/project/till-django/"><code>till-django</code> on PyPI</a></li>
+<li><a href="guide/django.html">Guide: Django</a></li>
+<li><a href="https://github.com/joegaudet/till/tree/main/python/till-django">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-node" data-host="node" data-palette-section="Works on › Node" aria-labelledby="servers-node-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/node.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-node-title">Node <span class="wo-lang">Node</span></h3>
+<p>load() gives typed values from the env or from the stores, and reads a changed value in place.</p></div>
+<span class="wo-status is-ok">On npm · 0.2.0</span></div>
+<div class="wo-install"><code>pnpm add @till-ts/node</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/node" hidden>Copy</button></div>
+<pre class="wo-snippet"><code class="language-typescript">// src/till.gen.ts, written by till gen
 export const manifest = defineManifest({
   STRIPE_SECRET_KEY: secret(string),
   CHECKOUT_MODE: publicKey(CheckoutMode, 'hosted'),
   WEB_CONCURRENCY: server(int, 2),
-})</code></pre>
-              </div>
-              <div>
-                <p class="file">src/server.ts</p>
-                <pre><code>import { load } from '@till-ts/node'
+})
+
+// src/server.ts
+import { load } from '@till-ts/node'
 import { manifest } from './till.gen.ts'
 
 // Under till run, load() reads process.env.
@@ -394,48 +403,46 @@ const env = await load(manifest)
 let stripe = new Stripe(env.STRIPE_SECRET_KEY)
 
 // A live update: load() reads the new value in place.
-env.on('change', () => {
+env.on('change', () =&gt; {
   stripe = new Stripe(env.STRIPE_SECRET_KEY)
 })</code></pre>
-              </div>
-            </div>
-          </div>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@till-ts/node"><code>@till-ts/node</code> on npm</a></li>
+<li><a href="guide/node.html">Guide: Node</a></li>
+<li><a href="https://github.com/joegaudet/till/tree/main/packages/node">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-nextjs" data-host="nextjs" data-palette-section="Works on › Next.js" aria-labelledby="servers-nextjs-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/nextjs.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-nextjs-title">Next.js <span class="wo-lang">Node</span></h3>
+<p>Gives the public keys to Next.js as NEXT_PUBLIC_* env vars, and fails the build on a secret with that name.</p></div>
+<span class="wo-status is-ok">On npm · 0.2.0</span></div>
+<div class="wo-install"><code>pnpm add @till-ts/next</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/next" hidden>Copy</button></div>
+<pre class="wo-snippet"><code class="language-typescript">// next.config.ts
+import { withTill } from '@till-ts/next'
+import { manifest } from './src/till.gen'
 
-          <div role="tabpanel" id="host-ember" aria-labelledby="host-tab-ember" tabindex="0">
-            <div class="panel-cols">
-              <div>
-                <p class="file">app/components/checkout-form.gts</p>
-                <pre><code>export default class CheckoutForm extends Component {
-  @service declare till: TillService;
+export default withTill({ reactStrictMode: true }, { manifest })
 
-  get stripeKey() {
-    return this.till.public.STRIPE_PUBLISHABLE_KEY; // string
-  }
+// app/checkout/form.tsx
+import { tillPublic } from '@till-ts/next/client'
+import { manifest } from '../../src/till.gen'
 
-  get embedded() {
-    return this.till.public.CHECKOUT_MODE === CheckoutMode.Embedded;
-  }
-}</code></pre>
-              </div>
-              <div>
-                <p class="file">A read of a secret key in browser code</p>
-                <pre><code>app/components/checkout-form.gts:5:24 - error TS2339:
-  Property 'STRIPE_SECRET_KEY' does not exist on type 'TillPublic'.</code></pre>
-                <p class="file">vite.config.mjs</p>
-                <pre><code>plugins: [ember(), till({ mode: 'bake' })]</code></pre>
-                <p class="note">
-                  Bake the public values into the build, or inject them when the server sends
-                  <code>index.html</code>. <a href="guide/ember.html">Read about Ember</a>.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div role="tabpanel" id="host-workers" aria-labelledby="host-tab-workers" tabindex="0">
-            <div class="panel-cols">
-              <div>
-                <p class="file">src/worker.ts</p>
-                <pre><code>import { tillEnv } from '@till-ts/edge'
+const config = tillPublic(manifest) // the public keys only, typed</code></pre>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@till-ts/next"><code>@till-ts/next</code> on npm</a></li>
+<li><a href="guide/node.html#next">Guide: Next.js</a></li>
+<li><a href="https://github.com/joegaudet/till/tree/main/packages/next">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-edge" data-host="edge" data-palette-section="Works on › Edge runtimes" aria-labelledby="servers-edge-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/edge.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-edge-title">Edge runtimes <span class="wo-lang">Node</span></h3>
+<p>Gives typed access to the bindings of Cloudflare Workers, Vercel Edge and Deno Deploy.</p></div>
+<span class="wo-status is-ok">On npm · 0.2.0</span></div>
+<div class="wo-install"><code>pnpm add @till-ts/edge</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/edge" hidden>Copy</button></div>
+<pre class="wo-snippet"><code class="language-typescript">// src/worker.ts
+// `till sync cloudflare-api -e production`
+// puts the values in the Worker secrets.
+import { tillEnv } from '@till-ts/edge'
 import { manifest } from './till.gen.ts'
 
 export default {
@@ -445,18 +452,126 @@ export default {
     return checkout(request, env.STRIPE_SECRET_KEY)
   },
 }</code></pre>
-              </div>
-              <div>
-                <p class="file">The values go into the Worker secrets</p>
-                <pre><code>$ till sync cloudflare-api -e production</code></pre>
-                <p class="note">
-                  The same code runs on Cloudflare Workers, Vercel Edge and Deno Deploy.
-                  <a href="guide/edge.html">Read about edge runtimes</a>.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@till-ts/edge"><code>@till-ts/edge</code> on npm</a></li>
+<li><a href="guide/edge.html">Guide: Edge runtimes</a></li>
+<li><a href="https://github.com/joegaudet/till/tree/main/packages/edge">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-vite" data-host="vite" data-palette-section="Works on › Vite" aria-labelledby="servers-vite-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/vite.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-vite-title">Vite <span class="wo-lang">Node</span></h3>
+<p>Gives the Ember app the public keys only, and fails the build when browser code reads a secret.</p></div>
+<span class="wo-status is-ok">On npm · 0.2.0</span></div>
+<div class="wo-install"><code>pnpm add -D @till-ts/vite</code><button type="button" class="wo-copy" data-copy="pnpm add -D @till-ts/vite" hidden>Copy</button></div>
+<pre class="wo-snippet"><code class="language-typescript">// vite.config.mjs
+import { till } from '@till-ts/vite'
+
+export default defineConfig({
+  plugins: [ember(), till({ mode: 'bake' })],
+})
+
+// app/components/checkout-form.gts
+export default class CheckoutForm extends Component {
+  @service declare till: TillService;
+
+  get stripeKey() {
+    return this.till.public.STRIPE_PUBLISHABLE_KEY; // string
+  }
+}</code></pre>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@till-ts/vite"><code>@till-ts/vite</code> on npm</a></li>
+<li><a href="guide/ember.html">Guide: Vite</a></li>
+<li><a href="https://github.com/joegaudet/till/tree/main/packages/vite">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-1password" data-host="1password" data-palette-section="Works on › 1Password" aria-labelledby="servers-1password-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/1password.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-1password-title">1Password</h3>
+<p>Reads op:// references with the 1Password CLI: the app for people, a service account token for machines.</p></div>
+<span class="wo-status is-ok">On npm · 0.2.0</span></div>
+<div class="wo-install"><code>pnpm add @till-ts/1password</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/1password" hidden>Copy</button></div>
+<pre class="wo-snippet"><code class="language-yaml"># till.yml
+STRIPE_SECRET_KEY:
+  kind: secret
+  development: op://Acme Dev/Stripe/secret_key</code></pre>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@till-ts/1password"><code>@till-ts/1password</code> on npm</a></li>
+<li><a href="guide/stores.html#op">Guide: 1Password</a></li>
+<li><a href="https://github.com/joegaudet/till/tree/main/packages/1password">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-aws" data-host="aws" data-palette-section="Works on › AWS" aria-labelledby="servers-aws-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/aws.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-aws-title">AWS</h3>
+<p>Reads aws-sm:// and aws-ssm:// references in batches, with the IAM role of the host or GitHub OIDC in CI.</p></div>
+<span class="wo-status is-ok">On npm · 0.2.0</span></div>
+<div class="wo-install"><code>pnpm add @till-ts/aws</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/aws" hidden>Copy</button></div>
+<pre class="wo-snippet"><code class="language-yaml"># till.yml
+DATABASE_URL:
+  kind: secret
+  type: url
+  production: aws-sm://acme/production/app#database_url
+
+SENTRY_DSN:
+  kind: public
+  type: url
+  production: aws-ssm:///acme/production/sentry_dsn</code></pre>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@till-ts/aws"><code>@till-ts/aws</code> on npm</a></li>
+<li><a href="guide/stores.html#aws-sm">Guide: AWS</a></li>
+<li><a href="https://github.com/joegaudet/till/tree/main/packages/aws">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-vault" data-host="vault" data-palette-section="Works on › Vault" aria-labelledby="servers-vault-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/vault.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-vault-title">Vault</h3>
+<p>Reads vault:// references to KV version 2 in HashiCorp Vault or OpenBao.</p></div>
+<span class="wo-status is-ok">On npm · 0.2.0</span></div>
+<div class="wo-install"><code>pnpm add @till-ts/vault</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/vault" hidden>Copy</button></div>
+<pre class="wo-snippet"><code class="language-yaml"># till.yml
+STRIPE_SECRET_KEY:
+  kind: secret
+  production: vault://secret/acme/production#stripe_secret_key</code></pre>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@till-ts/vault"><code>@till-ts/vault</code> on npm</a></li>
+<li><a href="guide/stores.html#vault">Guide: Vault</a></li>
+<li><a href="https://github.com/joegaudet/till/tree/main/packages/vault">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-gcp" data-host="gcp" data-palette-section="Works on › Google Cloud" aria-labelledby="servers-gcp-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/gcp.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-gcp-title">Google Cloud</h3>
+<p>Reads gcp-sm:// references from GCP Secret Manager, with Application Default Credentials.</p></div>
+<span class="wo-status is-ok">On npm · 0.2.0</span></div>
+<div class="wo-install"><code>pnpm add @till-ts/gcp</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/gcp" hidden>Copy</button></div>
+<pre class="wo-snippet"><code class="language-yaml"># till.yml
+STRIPE_SECRET_KEY:
+  kind: secret
+  production: gcp-sm://acme-prod/stripe-secret-key</code></pre>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@till-ts/gcp"><code>@till-ts/gcp</code> on npm</a></li>
+<li><a href="guide/stores.html#gcp">Guide: Google Cloud</a></li>
+<li><a href="https://github.com/joegaudet/till/tree/main/packages/gcp">Source</a></li>
+</ul>
+</section>
+<section class="wo-panel" id="servers-azure" data-host="azure" data-palette-section="Works on › Azure" aria-labelledby="servers-azure-title">
+<div class="wo-panel-head"><img src="https://ember-workbench.dev/images/hosts/azure.svg" alt="" width="44" height="44" loading="lazy" decoding="async"><div><h3 id="servers-azure-title">Azure</h3>
+<p>Reads azure-kv:// references from Azure Key Vault, with DefaultAzureCredential.</p></div>
+<span class="wo-status is-ok">On npm · 0.2.0</span></div>
+<div class="wo-install"><code>pnpm add @till-ts/azure</code><button type="button" class="wo-copy" data-copy="pnpm add @till-ts/azure" hidden>Copy</button></div>
+<pre class="wo-snippet"><code class="language-yaml"># till.yml
+STRIPE_SECRET_KEY:
+  kind: secret
+  production: azure-kv://acme-prod/stripe-secret-key</code></pre>
+<ul class="wo-links">
+<li><a href="https://www.npmjs.com/package/@till-ts/azure"><code>@till-ts/azure</code> on npm</a></li>
+<li><a href="guide/stores.html#azure">Guide: Azure</a></li>
+<li><a href="https://github.com/joegaudet/till/tree/main/packages/azure">Source</a></li>
+</ul>
+</section>
+</div>
+</div>
+<!-- /workbench-works-on -->
+        <p class="note">
+          Rails, Django and Node check each key at boot. A missing or bad key stops the boot. The
+          error lists each problem at one time, and never shows a value.
+        </p>
       </section>
 
       <section class="container section" aria-labelledby="stores-title">
